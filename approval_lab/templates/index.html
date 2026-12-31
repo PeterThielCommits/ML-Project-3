@@ -13,11 +13,11 @@
   <a class="skip" href="#workbench">Skip to the simulator</a>
   <header class="top">
     <div class="wrap top-inner">
-      <a class="wordmark" href="#"><span class="mark" aria-hidden="true">↗</span> Approval Lab</a>
+      <a class="wordmark" href="#"><img class="mark" src="{{ url_for('static', filename='icon.png') }}" width="30" height="30" alt=""> Approval Lab</a>
       <nav aria-label="Main">
         <a class="active" href="#workbench">Simulator</a>
         <a href="#evidence">Evaluation</a>
-        <a href="https://github.com/PeterThielCommits/ML-Project-3">GitHub ↗</a>
+        <a href="https://github.com/PeterThielCommits/ML-Project-3">GitHub</a>
       </nav>
     </div>
   </header>
@@ -65,7 +65,7 @@
             {% endfor %}
           </div>
           <div class="form-foot">
-            <button class="primary" type="submit">Score profile <span aria-hidden="true">↗</span></button>
+            <button class="primary" type="submit">Score profile</button>
             <button class="subtle" type="button" id="clear">Clear inputs</button>
           </div>
           <p class="status" id="form-status" role="status"></p>
@@ -106,7 +106,7 @@
     <section id="evidence" class="evidence" aria-labelledby="evidence-heading">
       <div class="evidence-head">
         <div><h2 id="evidence-heading">Holdout evaluation</h2><p>{{ report.data.test_rows }} applications reserved before training and threshold selection.</p></div>
-        <a href="{{ url_for('research', filename='metrics.json') }}">Download metrics ↗</a>
+        <a href="{{ url_for('research', filename='metrics.json') }}">Download metrics</a>
       </div>
       <div class="table-wrap">
         <table>
@@ -120,8 +120,8 @@
         </table>
       </div>
       <figure>
-        <img src="{{ url_for('research', filename='evaluation.png') }}" width="1710" height="525"
-             alt="Precision–recall and ROC curves on the holdout set, followed by error cost by cutoff on development scores.">
+        <a href="{{ url_for('research', filename='evaluation.png') }}" aria-label="Open the evaluation figure at full size"><img src="{{ url_for('research', filename='evaluation.png') }}" width="1710" height="525"
+             alt="Precision–recall and ROC curves on the holdout set, followed by error cost by cutoff on development scores."></a>
         <figcaption>The cutoff minimizes an illustrative cost of two units per false positive and one per false negative using out-of-fold development scores.</figcaption>
       </figure>
     </section>
@@ -129,7 +129,7 @@
 
   <footer class="wrap footer">
     <span>Credit Approval Lab · Research demo</span>
-    <a href="https://doi.org/10.24432/C5FS30">UCI data and attribution ↗</a>
+    <a href="https://doi.org/10.24432/C5FS30">UCI data and attribution</a>
   </footer>
 </body>
 </html>

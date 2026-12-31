@@ -6,6 +6,7 @@ const presetButtons = [...document.querySelectorAll(".preset")];
 const status = document.querySelector("#form-status");
 const cutoff = document.querySelector("#cutoff");
 const run = form.querySelector('button[type="submit"]');
+let profileRevision = 0;
 let result = JSON.parse(workbench.dataset.initial);
 
 function showDecision() {
@@ -39,6 +40,7 @@ function showResult() {
 }
 
 function loadProfile(values, name) {
+  profileRevision += 1;
   controls.forEach(control => {
     control.value = values[control.name] ?? "";
   });
@@ -55,6 +57,7 @@ for (const button of presetButtons) {
 }
 
 form.addEventListener("input", () => {
+  profileRevision += 1;
   presetButtons.forEach(button => button.setAttribute("aria-pressed", "false"));
   status.textContent = "Inputs changed. Score profile to update the readout.";
 });
@@ -66,6 +69,8 @@ document.querySelector("#clear").addEventListener("click", () => {
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
+  if (run.disabled) return;
+  const submittedRevision = profileRevision;
   const record = Object.fromEntries(controls.map(control => [
     control.name,
     control.value === "" ? null : control.type === "number" ? control.valueAsNumber : control.value,
@@ -80,11 +85,12 @@ form.addEventListener("submit", async event => {
     });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || "The model could not score this profile.");
+    if (profileRevision !== submittedRevision) return;
     result = payload;
     showResult();
     status.textContent = `Profile scored. Estimated historical approval: ${document.querySelector("#score").textContent}.`;
   } catch (error) {
-    status.textContent = error.message;
+    if (profileRevision === submittedRevision) status.textContent = error.message;
   } finally {
     run.disabled = false;
   }
