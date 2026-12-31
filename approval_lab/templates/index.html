@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore a reproducible logistic regression benchmark of historical credit card approvals.">
   <title>Credit Approval Lab</title>
+  <link rel="icon" href="{{ url_for('static', filename='icon.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='lab.css') }}">
   <script defer src="{{ url_for('static', filename='lab.js') }}"></script>
 </head>
@@ -47,7 +48,7 @@
           <button type="button" class="preset" data-preset="{{ name }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ name }}</button>
           {% endfor %}
         </div>
-        <form id="profile">
+        <form id="profile" method="post" action="{{ url_for('predict') }}">
           <div class="fields">
             {% for field in fields %}
             <label for="{{ field }}">
