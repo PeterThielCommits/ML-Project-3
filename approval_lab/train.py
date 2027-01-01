@@ -42,6 +42,7 @@ def grid_search() -> GridSearchCV:
 
 
 def stress_test(pipeline, features, labels, scores, cutoff) -> list[dict]:
+    """Blank one field at a time and measure how the holdout results move."""
     baseline = ranking(labels, scores)["average_precision"]
     results = []
     for field in FEATURES:
