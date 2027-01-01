@@ -8,6 +8,7 @@ from tempfile import NamedTemporaryFile
 import joblib
 import matplotlib
 import pandas as pd
+from matplotlib.axes import Axes
 from sklearn.pipeline import Pipeline
 
 matplotlib.use("Agg")
@@ -160,7 +161,7 @@ def save_report(report: dict, reports: Path) -> None:
     (reports / "metrics.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 
-def plot_precision_recall(axis, y, scores, color: str) -> None:
+def plot_precision_recall(axis: Axes, y: np.ndarray, scores: np.ndarray, color: str) -> None:
     precision, recall, _ = precision_recall_curve(y, scores)
     axis.step(recall, precision, where="post", color=color)
     axis.axhline(y.mean(), color="#6a7585", linestyle=":", label="Class prevalence")
@@ -168,14 +169,14 @@ def plot_precision_recall(axis, y, scores, color: str) -> None:
     axis.legend(frameon=False, fontsize=8, loc="lower left")
 
 
-def plot_roc(axis, y, scores, color: str) -> None:
+def plot_roc(axis: Axes, y: np.ndarray, scores: np.ndarray, color: str) -> None:
     fpr, tpr, _ = roc_curve(y, scores)
     axis.plot(fpr, tpr, color=color)
     axis.plot([0, 1], [0, 1], color="#6a7585", linestyle=":")
     axis.set(xlabel="False positive rate", ylabel="True positive rate", title="Holdout ROC")
 
 
-def plot_cost(axis, sweep: list[dict], cutoff: float, color: str) -> None:
+def plot_cost(axis: Axes, sweep: list[dict], cutoff: float, color: str) -> None:
     axis.plot([p["cutoff"] for p in sweep], [p["cost"] for p in sweep], color=color)
     axis.axvline(cutoff, color="#a53c22", linestyle=":", label=f"Selected {cutoff:.2f}")
     axis.set(
@@ -186,7 +187,9 @@ def plot_cost(axis, sweep: list[dict], cutoff: float, color: str) -> None:
     axis.legend(frameon=False, fontsize=8)
 
 
-def save_figure(path: Path, y, scores, sweep, cutoff: float) -> None:
+def save_figure(
+    path: Path, y: np.ndarray, scores: np.ndarray, sweep: list[dict], cutoff: float
+) -> None:
     """Draw the three evaluation panels side by side."""
     fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.5), layout="constrained")
     color = "#304ab4"
