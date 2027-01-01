@@ -8,7 +8,7 @@ import pytest
 
 from approval_lab.data import FEATURES
 from approval_lab.presets import PRESETS
-from approval_lab.web import SECURITY_HEADERS
+from approval_lab.web import SECURITY_HEADERS, create_app
 
 
 def test_serving_and_explanations_reconstruct_probability(client):
@@ -138,3 +138,9 @@ def test_reports_directory_can_be_changed(client, monkeypatch, tmp_path):
     monkeypatch.setenv("APPROVAL_REPORTS", str(tmp_path))
     with client.get("/research/metrics.json") as response:
         assert response.get_json() == {"seed": 7}
+
+
+def test_missing_model_stops_startup(monkeypatch, tmp_path):
+    monkeypatch.setenv("APPROVAL_MODEL", str(tmp_path / "absent.joblib"))
+    with pytest.raises(SystemExit, match="Train the model first"):
+        create_app()
