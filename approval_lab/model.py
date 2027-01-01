@@ -18,6 +18,7 @@ GRID = {
 
 
 def logistic_pipeline() -> Pipeline:
+    """Build an unfitted pipeline whose preprocessing is learned per fold."""
     numeric = Pipeline([("fill", SimpleImputer(strategy="median")), ("scale", StandardScaler())])
     categorical = Pipeline(
         [
