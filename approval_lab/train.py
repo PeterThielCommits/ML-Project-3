@@ -143,14 +143,18 @@ def save_report(report: dict, reports: Path) -> None:
     (reports / "metrics.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 
+def plot_precision_recall(axis, y, scores, color: str) -> None:
+    precision, recall, _ = precision_recall_curve(y, scores)
+    axis.step(recall, precision, where="post", color=color)
+    axis.axhline(y.mean(), color="#6a7585", linestyle=":", label="Class prevalence")
+    axis.set(xlabel="Recall", ylabel="Precision", title="Holdout precision–recall")
+    axis.legend(frameon=False, fontsize=8, loc="lower left")
+
+
 def save_figure(path: Path, y, scores, sweep, cutoff: float) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.5), layout="constrained")
     color = "#304ab4"
-    recall_curve = precision_recall_curve(y, scores)
-    axes[0].step(recall_curve[1], recall_curve[0], where="post", color=color)
-    axes[0].axhline(y.mean(), color="#6a7585", linestyle=":", label="Class prevalence")
-    axes[0].set(xlabel="Recall", ylabel="Precision", title="Holdout precision–recall")
-    axes[0].legend(frameon=False, fontsize=8, loc="lower left")
+    plot_precision_recall(axes[0], y, scores, color)
     fpr, tpr, _ = roc_curve(y, scores)
     axes[1].plot(fpr, tpr, color=color)
     axes[1].plot([0, 1], [0, 1], color="#6a7585", linestyle=":")
