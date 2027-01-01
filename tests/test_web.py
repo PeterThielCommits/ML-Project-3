@@ -93,3 +93,9 @@ def test_outcome_follows_cutoff(client, name):
 def test_single_field_is_enough(client):
     payload = client.post("/api/predict", json={"A9": "t"}).json
     assert len(payload["missing"]) == len(FEATURES) - 1
+
+
+def test_home_lists_every_preset(client):
+    page = client.get("/").get_data(as_text=True)
+    for name in PRESETS:
+        assert f'data-preset="{name}"' in page
