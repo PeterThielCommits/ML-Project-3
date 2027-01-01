@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from approval_lab.evaluation import choose_cutoff
+from approval_lab.evaluation import choose_cutoff, operating_point
 
 
 def test_threshold_cost_and_tie_breaking():
@@ -16,3 +16,8 @@ def test_threshold_cost_and_tie_breaking():
 
 LABELS = np.array([0, 0, 1, 1])
 SCORES = np.array([0.1, 0.6, 0.4, 0.7])
+
+
+def test_confusion_counts():
+    point = operating_point(LABELS, SCORES, 0.5)
+    assert (point["tn"], point["fp"], point["fn"], point["tp"]) == (1, 1, 1, 1)
