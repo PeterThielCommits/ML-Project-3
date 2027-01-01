@@ -125,3 +125,9 @@ h1, h2, h3 { text-wrap: balance; }
 @media (forced-colors: active) {
   .pill, .preset[aria-pressed="true"] { border: 2px solid Highlight; }
 }
+
+@media print {
+  .top, .skip, .presets, .form-foot, .cutoff button { display: none; }
+  .result { color: var(--ink); background: white; }
+  .result .panel-head p, .result p, .ruler-axis, .pill { color: var(--ink); }
+}
