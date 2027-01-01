@@ -162,6 +162,7 @@ def save_report(report: dict, reports: Path) -> None:
 
 
 def plot_precision_recall(axis: Axes, y: np.ndarray, scores: np.ndarray, color: str) -> None:
+    """Draw precision against recall with the prevalence line."""
     precision, recall, _ = precision_recall_curve(y, scores)
     axis.step(recall, precision, where="post", color=color)
     axis.axhline(y.mean(), color="#6a7585", linestyle=":", label="Class prevalence")
@@ -170,6 +171,7 @@ def plot_precision_recall(axis: Axes, y: np.ndarray, scores: np.ndarray, color: 
 
 
 def plot_roc(axis: Axes, y: np.ndarray, scores: np.ndarray, color: str) -> None:
+    """Draw the ROC curve with the chance diagonal."""
     fpr, tpr, _ = roc_curve(y, scores)
     axis.plot(fpr, tpr, color=color)
     axis.plot([0, 1], [0, 1], color="#6a7585", linestyle=":")
@@ -177,6 +179,7 @@ def plot_roc(axis: Axes, y: np.ndarray, scores: np.ndarray, color: str) -> None:
 
 
 def plot_cost(axis: Axes, sweep: list[dict], cutoff: float, color: str) -> None:
+    """Draw error cost by cutoff and mark the selected one."""
     axis.plot([p["cutoff"] for p in sweep], [p["cost"] for p in sweep], color=color)
     axis.axvline(cutoff, color="#a53c22", linestyle=":", label=f"Selected {cutoff:.2f}")
     axis.set(
