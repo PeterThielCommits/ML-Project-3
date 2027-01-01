@@ -10,6 +10,7 @@ from approval_lab.data import (
     NUMERIC,
     OUTCOMES,
     load_data,
+    record_frame,
 )
 
 
@@ -56,3 +57,7 @@ def test_dataset_codes_are_listed():
 def test_numeric_columns_are_numbers():
     features, _ = load_data()
     assert all(pd.api.types.is_numeric_dtype(features[field]) for field in NUMERIC)
+
+
+def test_record_frame_keeps_feature_order():
+    assert tuple(record_frame({"A15": 1, "A1": "a"}).columns) == FEATURES
