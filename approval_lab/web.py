@@ -14,6 +14,9 @@ from .presets import PRESETS
 ARTIFACT = ROOT / "artifacts" / "model.joblib"
 
 
+MAX_BODY_BYTES = 8 * 1024
+
+
 def load_bundle(path: Path) -> dict:
     """Read a locally trained model bundle and refuse unusable ones."""
     if not path.is_file():
@@ -32,7 +35,7 @@ def load_bundle(path: Path) -> dict:
 def create_app() -> Flask:
     """Build the simulator application around the trained artifact."""
     app = Flask(__name__)
-    app.config["MAX_CONTENT_LENGTH"] = 8 * 1024
+    app.config["MAX_CONTENT_LENGTH"] = MAX_BODY_BYTES
     path = Path(os.environ.get("APPROVAL_MODEL", ARTIFACT))
     bundle = load_bundle(path)
     report = bundle["report"]
