@@ -1,6 +1,7 @@
 """The training protocol and its outputs."""
 
 import json
+import pickle
 
 import joblib
 import pytest
@@ -66,3 +67,12 @@ def test_save_artifact_leaves_no_temporary_files(tmp_path):
     save_artifact({"version": 1}, path)
     assert joblib.load(path) == {"version": 1}
     assert list(path.parent.iterdir()) == [path]
+
+
+def test_failed_write_keeps_previous_artifact(tmp_path):
+    path = tmp_path / "model.joblib"
+    save_artifact({"version": 1}, path)
+    with pytest.raises((AttributeError, TypeError, pickle.PicklingError)):
+        save_artifact({"bad": lambda: None}, path)
+    assert joblib.load(path) == {"version": 1}
+    assert list(tmp_path.iterdir()) == [path]
