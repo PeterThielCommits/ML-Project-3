@@ -62,7 +62,7 @@ INTERVAL = (0.025, 0.975)
 
 def uncertainty(y, scores, baseline, seed: int, draws: int = BOOTSTRAP_DRAWS) -> dict:
     """Pair bootstrap resamples by test row and hold the class counts fixed."""
-    y = np.asarray(y)
+    y, scores, baseline = map(np.asarray, (y, scores, baseline))
     rng = np.random.default_rng(seed)
     groups = [np.flatnonzero(y == label) for label in (0, 1)]
     samples = []
