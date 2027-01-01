@@ -1,5 +1,7 @@
 """The training protocol and its outputs."""
 
+import pytest
+
 from approval_lab.data import FEATURES
 
 
@@ -12,3 +14,10 @@ def test_missing_counts_cover_every_field(experiment):
     counts = experiment["report"]["data"]["missing_by_field"]
     assert tuple(counts) == FEATURES
     assert sum(counts.values()) == 67
+
+
+def test_best_parameters_top_the_grid(experiment):
+    selection = experiment["report"]["selection"]
+    best = max(selection["grid"], key=lambda row: row["mean_ap"])
+    assert best["parameters"] == selection["best_parameters"]
+    assert best["mean_ap"] == pytest.approx(selection["mean_cv_ap"])
