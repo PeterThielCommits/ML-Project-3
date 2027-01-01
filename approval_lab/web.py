@@ -73,6 +73,7 @@ def create_app() -> Flask:
 
     @app.get("/")
     def home() -> str:
+        """Render the simulator with the first example already scored."""
         return render_template(
             "index.html",
             fields=FEATURES,
@@ -86,6 +87,7 @@ def create_app() -> Flask:
 
     @app.post("/api/predict")
     def predict() -> Response | tuple[Response, int]:
+        """Score a JSON record."""
         record = request.get_json(silent=True)
         if not isinstance(record, dict):
             return jsonify(error="Send a JSON object with A1–A15 fields."), 400
