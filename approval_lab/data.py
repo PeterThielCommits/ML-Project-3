@@ -26,6 +26,7 @@ CATEGORIES = {
 
 
 def load_data() -> tuple[pd.DataFrame, pd.Series]:
+    """Return the verified feature table and binary approval labels."""
     if sha256(DATA_PATH.read_bytes()).hexdigest() != DATA_DIGEST:
         raise ValueError("Credit Approval snapshot differs from the recorded UCI file.")
 
