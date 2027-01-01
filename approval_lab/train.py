@@ -8,6 +8,7 @@ from tempfile import NamedTemporaryFile
 import joblib
 import matplotlib
 import pandas as pd
+from sklearn.pipeline import Pipeline
 
 matplotlib.use("Agg")
 
@@ -53,7 +54,13 @@ def grid_search() -> GridSearchCV:
     )
 
 
-def stress_test(pipeline, features, labels, scores, cutoff) -> list[dict]:
+def stress_test(
+    pipeline: Pipeline,
+    features: pd.DataFrame,
+    labels: pd.Series,
+    scores: np.ndarray,
+    cutoff: float,
+) -> list[dict]:
     """Blank one field at a time and measure how the holdout results move."""
     baseline = ranking(labels, scores)["average_precision"]
     results = []
