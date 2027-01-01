@@ -2,30 +2,13 @@
 
 import json
 from math import exp
-from pathlib import Path
 
-import joblib
 import numpy as np
 import pytest
 
 from approval_lab.data import FEATURES, ROOT, load_data
 from approval_lab.evaluation import choose_cutoff
-from approval_lab.train import fit
-from approval_lab.web import PRESETS, create_app
-
-
-@pytest.fixture(scope="module")
-def experiment():
-    bundle, _, _, _ = fit()
-    return bundle
-
-
-@pytest.fixture()
-def client(experiment, monkeypatch, tmp_path: Path):
-    path = tmp_path / "model.joblib"
-    joblib.dump(experiment, path)
-    monkeypatch.setenv("APPROVAL_MODEL", str(path))
-    return create_app().test_client()
+from approval_lab.web import PRESETS
 
 
 def test_frozen_dataset_schema():
