@@ -47,6 +47,15 @@ to `artifacts/model.joblib` and the evaluation to `reports/`. Load only artifact
 you trained locally or obtained from a trusted source because joblib can execute
 code during deserialization.
 
+With `make` installed, `make setup train serve` does the same.
+
+### Configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `APPROVAL_MODEL` | `artifacts/model.joblib` | Model bundle loaded at startup |
+| `APPROVAL_REPORTS` | `reports/` | Directory behind `/research/` |
+
 ### Prediction API
 
 `POST /api/predict` accepts a JSON object keyed by A1–A15. Omitted fields and
