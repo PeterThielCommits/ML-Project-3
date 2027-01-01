@@ -151,14 +151,18 @@ def plot_precision_recall(axis, y, scores, color: str) -> None:
     axis.legend(frameon=False, fontsize=8, loc="lower left")
 
 
+def plot_roc(axis, y, scores, color: str) -> None:
+    fpr, tpr, _ = roc_curve(y, scores)
+    axis.plot(fpr, tpr, color=color)
+    axis.plot([0, 1], [0, 1], color="#6a7585", linestyle=":")
+    axis.set(xlabel="False positive rate", ylabel="True positive rate", title="Holdout ROC")
+
+
 def save_figure(path: Path, y, scores, sweep, cutoff: float) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.5), layout="constrained")
     color = "#304ab4"
     plot_precision_recall(axes[0], y, scores, color)
-    fpr, tpr, _ = roc_curve(y, scores)
-    axes[1].plot(fpr, tpr, color=color)
-    axes[1].plot([0, 1], [0, 1], color="#6a7585", linestyle=":")
-    axes[1].set(xlabel="False positive rate", ylabel="True positive rate", title="Holdout ROC")
+    plot_roc(axes[1], y, scores, color)
     axes[2].plot([p["cutoff"] for p in sweep], [p["cost"] for p in sweep], color=color)
     axes[2].axvline(cutoff, color="#a53c22", linestyle=":", label=f"Selected {cutoff:.2f}")
     axes[2].set(xlabel="Cutoff", ylabel="Error cost (2 FP + FN)", title="Development cutoff sweep")
