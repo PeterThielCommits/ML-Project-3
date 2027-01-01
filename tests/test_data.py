@@ -30,3 +30,10 @@ def test_modified_snapshot_is_rejected(tmp_path):
     copy.write_bytes(DATA_PATH.read_bytes() + b"\n")
     with pytest.raises(ValueError, match="differs from the recorded"):
         load_data(copy)
+
+
+def test_identical_copy_loads(tmp_path):
+    copy = tmp_path / "crx.data"
+    copy.write_bytes(DATA_PATH.read_bytes())
+    features, _ = load_data(copy)
+    assert len(features) == 690
