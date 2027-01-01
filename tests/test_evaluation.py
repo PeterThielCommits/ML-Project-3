@@ -46,3 +46,10 @@ def test_balanced_accuracy():
 @pytest.mark.parametrize(("fp", "fn", "cost"), [(0, 0, 0), (1, 0, 2), (0, 1, 1), (3, 4, 10)])
 def test_error_cost(fp, fn, cost):
     assert error_cost(fp, fn) == cost
+
+
+def test_sweep_covers_zero_to_one():
+    _, sweep = choose_cutoff(LABELS, SCORES)
+    cutoffs = [point["cutoff"] for point in sweep]
+    assert (len(cutoffs), cutoffs[0], cutoffs[-1]) == (101, 0.0, 1.0)
+    assert cutoffs == sorted(cutoffs)
