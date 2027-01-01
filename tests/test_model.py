@@ -41,3 +41,8 @@ def test_missing_numeric_matches_median(experiment):
     _, filled = explain(pipeline, record_frame({"A1": "a"}))
     _, explicit = explain(pipeline, record_frame({"A1": "a", "A2": median}))
     assert filled["A2"] == pytest.approx(explicit["A2"])
+
+
+def test_scaler_sees_only_development_rows(experiment):
+    numeric = experiment["model"].named_steps["preprocess"].named_transformers_["numeric"]
+    assert max(numeric.named_steps["scale"].n_samples_seen_.flat) == 517
