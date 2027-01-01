@@ -144,3 +144,11 @@ def test_missing_model_stops_startup(monkeypatch, tmp_path):
     monkeypatch.setenv("APPROVAL_MODEL", str(tmp_path / "absent.joblib"))
     with pytest.raises(SystemExit, match="Train the model first"):
         create_app()
+
+
+def test_corrupt_model_stops_startup(monkeypatch, tmp_path):
+    path = tmp_path / "model.joblib"
+    path.write_bytes(b"not a model")
+    monkeypatch.setenv("APPROVAL_MODEL", str(path))
+    with pytest.raises(SystemExit, match="Cannot read the model artifact"):
+        create_app()
