@@ -16,6 +16,7 @@ FALSE_NEGATIVE_COST = 1
 
 
 def operating_point(y, scores, cutoff: float) -> dict:
+    """Summarize decisions at one cutoff, approving scores at or above it."""
     decisions = scores >= cutoff
     tn, fp, fn, tp = map(int, confusion_matrix(y, decisions, labels=[0, 1]).ravel())
     return {
