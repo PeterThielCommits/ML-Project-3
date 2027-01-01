@@ -1,3 +1,7 @@
 # The dataset digest is computed over exact bytes.
 data/crx.data -text
 *.png binary
+*.py text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
