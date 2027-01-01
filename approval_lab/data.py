@@ -8,6 +8,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "data" / "crx.data"
+OUTCOMES = {"+": 1, "-": 0}
 DATA_DIGEST = "fff49bc186cbddb3ace7371d40d9fbbb3af4f126019c13ff3f562249b1454f4d"
 
 FEATURES = tuple(f"A{i}" for i in range(1, 16))
@@ -31,7 +32,7 @@ def load_data() -> tuple[pd.DataFrame, pd.Series]:
         raise ValueError("Credit Approval snapshot differs from the recorded UCI file.")
 
     table = pd.read_csv(DATA_PATH, header=None, names=[*FEATURES, "outcome"], na_values="?")
-    labels = table.pop("outcome").map({"+": 1, "-": 0}).astype(int)
+    labels = table.pop("outcome").map(OUTCOMES).astype(int)
     if table.duplicated().any():
         raise ValueError("Duplicate feature rows would violate the split protocol.")
     return table, labels
