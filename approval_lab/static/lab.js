@@ -6,6 +6,7 @@ const presetButtons = [...document.querySelectorAll(".preset")];
 const status = document.querySelector("#form-status");
 const cutoff = document.querySelector("#cutoff");
 const run = form.querySelector('button[type="submit"]');
+const score = document.querySelector("#score");
 let profileRevision = 0;
 let result = JSON.parse(workbench.dataset.initial);
 
@@ -19,7 +20,7 @@ function showDecision() {
 }
 
 function showResult() {
-  document.querySelector("#score").textContent =
+  score.textContent =
     `${(result.probability * 100).toFixed(1)}%`;
   document.querySelector("#gauge").value = result.probability;
   const rows = result.contributions.slice(0, 4).map(({field, log_odds}) => {
@@ -88,7 +89,7 @@ form.addEventListener("submit", async event => {
     if (profileRevision !== submittedRevision) return;
     result = payload;
     showResult();
-    status.textContent = `Profile scored. Estimated historical approval: ${document.querySelector("#score").textContent}.`;
+    status.textContent = `Profile scored. Estimated historical approval: ${score.textContent}.`;
   } catch (error) {
     if (profileRevision === submittedRevision) status.textContent = error.message;
   } finally {
