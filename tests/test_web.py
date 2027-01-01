@@ -131,3 +131,10 @@ def test_evaluation_figure_is_served(client):
 @pytest.mark.parametrize("name", ["findings.md", "../pyproject.toml", "model.joblib"])
 def test_other_files_are_not_served(client, name):
     assert client.get(f"/research/{name}").status_code == 404
+
+
+def test_reports_directory_can_be_changed(client, monkeypatch, tmp_path):
+    (tmp_path / "metrics.json").write_text('{"seed": 7}')
+    monkeypatch.setenv("APPROVAL_REPORTS", str(tmp_path))
+    with client.get("/research/metrics.json") as response:
+        assert response.get_json() == {"seed": 7}
