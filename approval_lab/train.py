@@ -101,7 +101,7 @@ def fit() -> tuple[dict, np.ndarray, np.ndarray, list[dict]]:
     """Run the protocol and return the model bundle plus holdout and sweep data."""
     x, y = load_data()
     x_dev, x_test, y_dev, y_test = train_test_split(
-        x, y, test_size=0.25, stratify=y, random_state=SEED
+        x, y, test_size=TEST_SHARE, stratify=y, random_state=SEED
     )
     dev_scores = development_scores(x_dev, y_dev)
     cutoff, sweep = choose_cutoff(y_dev, dev_scores)
