@@ -204,7 +204,7 @@ def save_artifact(bundle: dict, path: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--artifact", type=Path, default=ARTIFACT)
+    parser.add_argument("--artifact", type=Path, default=ARTIFACT, help="model output file")
     parser.add_argument("--reports", type=Path, default=REPORTS)
     args = parser.parse_args()
 
