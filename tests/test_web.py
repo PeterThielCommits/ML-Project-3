@@ -62,3 +62,10 @@ def test_malformed_json(client, body):
 
 def test_form_encoding_is_rejected(client):
     assert client.post("/api/predict", data={"A2": "3"}).status_code == 400
+
+
+def test_get_on_predict_explains_the_method(client):
+    response = client.get("/api/predict")
+    assert response.status_code == 405
+    assert response.json["error"]
+    assert "POST" in response.headers["Allow"]
