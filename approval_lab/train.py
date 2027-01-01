@@ -219,6 +219,7 @@ def save_artifact(bundle: dict, path: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Train, then write the reports and the model artifact."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifact", type=Path, default=ARTIFACT, help="model output file")
     parser.add_argument("--reports", type=Path, default=REPORTS, help="report directory")
