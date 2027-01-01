@@ -99,3 +99,10 @@ def test_home_lists_every_preset(client):
     page = client.get("/").get_data(as_text=True)
     for name in PRESETS:
         assert f'data-preset="{name}"' in page
+
+
+def test_home_labels_every_field(client):
+    page = client.get("/").get_data(as_text=True)
+    for field in FEATURES:
+        assert f'for="{field}"' in page
+        assert f'id="{field}"' in page
