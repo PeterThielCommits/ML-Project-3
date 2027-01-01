@@ -37,3 +37,10 @@ def test_model_beats_the_prior(experiment):
 def test_confusion_counts_cover_holdout(experiment, key):
     point = experiment["report"]["holdout"][key]
     assert point["tn"] + point["fp"] + point["fn"] + point["tp"] == 173
+
+
+def test_masked_fields_are_sorted_by_impact(experiment):
+    rows = experiment["report"]["holdout"]["masked_fields"]
+    assert {row["field"] for row in rows} == set(FEATURES)
+    deltas = [row["ap_delta"] for row in rows]
+    assert deltas == sorted(deltas)
