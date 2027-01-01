@@ -4,6 +4,7 @@ version = "1.0.0"
 description = "A reproducible UCI credit approval benchmark and research simulator"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
+keywords = ["logistic-regression", "reproducibility", "flask", "credit-approval"]
 dependencies = [
     "flask>=3.1,<4",
     "joblib>=1.4,<2",
