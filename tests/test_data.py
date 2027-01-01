@@ -85,3 +85,9 @@ def test_numeric_limits_are_inclusive(value):
 def test_unbounded_numbers_are_rejected(value):
     with pytest.raises(ValueError, match="A2 requires a finite number"):
         record_frame({"A2": value})
+
+
+@pytest.mark.parametrize("value", ["3", "", [], {}, False])
+def test_non_numbers_are_rejected(value):
+    with pytest.raises(ValueError, match="A3 requires"):
+        record_frame({"A3": value})
