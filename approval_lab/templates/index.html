@@ -58,7 +58,7 @@
             <label for="{{ field }}">
               <span>{{ field }} <small>{{ 'Number' if field in numeric else 'Category' }}</small></span>
               {% if field in numeric %}
-              <input id="{{ field }}" name="{{ field }}" type="number" step="any" min="-1000000000" max="1000000000" placeholder="Missing">
+              <input id="{{ field }}" name="{{ field }}" type="number" inputmode="decimal" step="any" min="-1000000000" max="1000000000" placeholder="Missing">
               {% else %}
               <select id="{{ field }}" name="{{ field }}">
                 <option value="">Missing</option>
