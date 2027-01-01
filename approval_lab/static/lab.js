@@ -20,6 +20,7 @@ function markStale(stale) {
 function showDecision() {
   const threshold = Number(cutoff.value) / 100;
   document.querySelector("#cutoff-value").textContent = `${cutoff.value}%`;
+  cutoff.setAttribute("aria-valuetext", `${cutoff.value}%`);
   const outcome = document.querySelector("#outcome");
   const approved = result.probability >= threshold;
   outcome.textContent = approved ? "Simulated approval" : "Simulated rejection";
