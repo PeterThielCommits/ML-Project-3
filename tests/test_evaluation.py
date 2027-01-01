@@ -12,3 +12,7 @@ def test_threshold_cost_and_tie_breaking():
     assert cutoff == 0.70
     assert sweep[70]["cost"] == 1
     assert (sweep[70]["fp"], sweep[70]["fn"]) == (0, 1)
+
+
+LABELS = np.array([0, 0, 1, 1])
+SCORES = np.array([0.1, 0.6, 0.4, 0.7])
