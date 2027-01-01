@@ -17,6 +17,9 @@ GRID = {
 }
 
 
+MAX_ITERATIONS = 2000
+
+
 def logistic_pipeline() -> Pipeline:
     """Build an unfitted pipeline whose preprocessing is learned per fold."""
     numeric = Pipeline([("fill", SimpleImputer(strategy="median")), ("scale", StandardScaler())])
@@ -29,7 +32,9 @@ def logistic_pipeline() -> Pipeline:
     transform = ColumnTransformer(
         [("numeric", numeric, list(NUMERIC)), ("category", categorical, list(CATEGORIES))]
     )
-    return Pipeline([("preprocess", transform), ("logistic", LogisticRegression(max_iter=2000))])
+    return Pipeline(
+        [("preprocess", transform), ("logistic", LogisticRegression(max_iter=MAX_ITERATIONS))]
+    )
 
 
 def explain(pipeline: Pipeline, frame: pd.DataFrame) -> tuple[float, dict[str, float]]:
