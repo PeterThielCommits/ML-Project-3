@@ -17,7 +17,10 @@ def load_bundle(path: Path) -> dict:
     """Read a locally trained model bundle and refuse unusable ones."""
     if not path.is_file():
         raise SystemExit("Train the model first: uv run --locked python -m approval_lab.train")
-    bundle = joblib.load(path)
+    try:
+        bundle = joblib.load(path)
+    except Exception as exc:
+        raise SystemExit(f"Cannot read the model artifact. Retrain it. ({exc})") from exc
     if bundle.get("version") != 1:
         raise SystemExit("Unsupported model artifact. Retrain with the current code.")
     return bundle
