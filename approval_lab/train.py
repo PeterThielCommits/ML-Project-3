@@ -160,6 +160,18 @@ def save_figure(path: Path, y, scores, sweep, cutoff: float) -> None:
     plt.close(fig)
 
 
+def save_artifact(bundle: dict, path: Path) -> None:
+    """Write the bundle atomically so a server never reads a partial file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+        pending = Path(handle.name)
+    try:
+        joblib.dump(bundle, pending, compress=3)
+        pending.replace(path)
+    finally:
+        pending.unlink(missing_ok=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifact", type=Path, default=ARTIFACT)
@@ -172,14 +184,7 @@ def main() -> None:
     (args.reports / "metrics.json").write_text(json.dumps(report, indent=2) + "\n")
     cutoff = report["holdout"]["at_selected"]["cutoff"]
     save_figure(args.reports / "evaluation.png", labels, scores, sweep, cutoff)
-    args.artifact.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(dir=args.artifact.parent, delete=False) as handle:
-        pending = Path(handle.name)
-    try:
-        joblib.dump(bundle, pending, compress=3)
-        pending.replace(args.artifact)
-    finally:
-        pending.unlink(missing_ok=True)
+    save_artifact(bundle, args.artifact)
 
     result = report["holdout"]["tuned_logistic"]
     print(f"Holdout AP {result['average_precision']:.3f} | ROC AUC {result['roc_auc']:.3f}")
