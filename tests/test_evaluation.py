@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from approval_lab.evaluation import choose_cutoff, error_cost, operating_point
+from approval_lab.evaluation import choose_cutoff, error_cost, operating_point, ranking
 
 
 def test_threshold_cost_and_tie_breaking():
@@ -59,3 +59,8 @@ def test_chosen_cutoff_is_cheapest():
     cutoff, sweep = choose_cutoff(LABELS, SCORES)
     chosen = next(point for point in sweep if point["cutoff"] == cutoff)
     assert chosen["cost"] == min(point["cost"] for point in sweep)
+
+
+def test_perfect_ranking():
+    result = ranking(LABELS, LABELS.astype(float))
+    assert result == {"average_precision": 1.0, "roc_auc": 1.0, "brier": 0.0}
