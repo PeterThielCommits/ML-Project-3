@@ -4,6 +4,7 @@ import json
 import re
 from math import exp
 
+import joblib
 import pytest
 
 from approval_lab.data import FEATURES
@@ -151,4 +152,13 @@ def test_corrupt_model_stops_startup(monkeypatch, tmp_path):
     path.write_bytes(b"not a model")
     monkeypatch.setenv("APPROVAL_MODEL", str(path))
     with pytest.raises(SystemExit, match="Cannot read the model artifact"):
+        create_app()
+
+
+@pytest.mark.parametrize("bundle", [{"version": 2}, {}, ["not", "a", "bundle"]])
+def test_unsupported_model_stops_startup(monkeypatch, tmp_path, bundle):
+    path = tmp_path / "model.joblib"
+    joblib.dump(bundle, path)
+    monkeypatch.setenv("APPROVAL_MODEL", str(path))
+    with pytest.raises(SystemExit, match="Unsupported model artifact"):
         create_app()
