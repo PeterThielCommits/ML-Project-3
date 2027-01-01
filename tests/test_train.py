@@ -31,3 +31,9 @@ def test_model_beats_the_prior(experiment):
     holdout = experiment["report"]["holdout"]
     assert holdout["tuned_logistic"]["average_precision"] > 0.8
     assert holdout["tuned_logistic"]["brier"] < holdout["prior"]["brier"]
+
+
+@pytest.mark.parametrize("key", ["at_default", "at_selected"])
+def test_confusion_counts_cover_holdout(experiment, key):
+    point = experiment["report"]["holdout"][key]
+    assert point["tn"] + point["fp"] + point["fn"] + point["tp"] == 173
