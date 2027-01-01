@@ -13,6 +13,10 @@ let result = JSON.parse(workbench.dataset.initial);
 
 const percent = (value, digits = 0) => `${(value * 100).toFixed(digits)}%`;
 
+function markStale(stale) {
+  document.querySelector(".result").classList.toggle("stale", stale);
+}
+
 function showDecision() {
   const threshold = Number(cutoff.value) / 100;
   document.querySelector("#cutoff-value").textContent = `${cutoff.value}%`;
@@ -40,11 +44,13 @@ function showResult() {
   document.querySelector("#imputed").textContent = result.missing.length
     ? `Filled by model: ${result.missing.join(", ")}`
     : "All 15 inputs supplied.";
+  markStale(false);
   showDecision();
 }
 
 function loadProfile(values, name) {
   profileRevision += 1;
+  markStale(true);
   controls.forEach(control => {
     control.value = values[control.name] ?? "";
   });
@@ -62,6 +68,7 @@ for (const button of presetButtons) {
 
 form.addEventListener("input", () => {
   profileRevision += 1;
+  markStale(true);
   presetButtons.forEach(button => button.setAttribute("aria-pressed", "false"));
   status.textContent = "Inputs changed. Score profile to update the readout.";
 });
