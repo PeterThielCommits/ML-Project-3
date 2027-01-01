@@ -1,5 +1,7 @@
 """The training protocol and its outputs."""
 
+import json
+
 import pytest
 
 from approval_lab.data import FEATURES
@@ -44,3 +46,8 @@ def test_masked_fields_are_sorted_by_impact(experiment):
     assert {row["field"] for row in rows} == set(FEATURES)
     deltas = [row["ap_delta"] for row in rows]
     assert deltas == sorted(deltas)
+
+
+def test_report_round_trips_through_json(experiment):
+    report = experiment["report"]
+    assert json.loads(json.dumps(report)) == report
