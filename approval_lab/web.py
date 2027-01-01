@@ -97,6 +97,14 @@ def create_app() -> Flask:
     def too_large(_error):
         return jsonify(error="Request exceeds the 8 KiB limit."), 413
 
+    @app.errorhandler(405)
+    def wrong_method(error):
+        if request.path != "/api/predict":
+            return error
+        response = jsonify(error="Use POST to score a profile.")
+        response.headers["Allow"] = ", ".join(error.valid_methods or ["POST"])
+        return response, 405
+
     @app.get("/healthz")
     def health():
         return jsonify(status="ready")
