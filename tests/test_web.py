@@ -69,3 +69,9 @@ def test_get_on_predict_explains_the_method(client):
     assert response.status_code == 405
     assert response.json["error"]
     assert "POST" in response.headers["Allow"]
+
+
+def test_other_wrong_methods_stay_html(client):
+    response = client.post("/healthz")
+    assert response.status_code == 405
+    assert not response.is_json
