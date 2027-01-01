@@ -1,6 +1,7 @@
 """Metrics, cutoff selection and bootstrap intervals."""
 
 import numpy as np
+import pytest
 
 from approval_lab.evaluation import choose_cutoff, operating_point
 
@@ -25,3 +26,9 @@ def test_confusion_counts():
 
 def test_score_at_cutoff_is_approved():
     assert operating_point(LABELS, SCORES, 0.7)["tp"] == 1
+
+
+def test_precision_and_recall():
+    point = operating_point(LABELS, SCORES, 0.4)
+    assert point["precision"] == pytest.approx(2 / 3)
+    assert point["recall"] == 1.0
