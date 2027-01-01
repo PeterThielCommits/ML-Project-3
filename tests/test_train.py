@@ -5,6 +5,7 @@ import json
 import pytest
 
 from approval_lab.data import FEATURES
+from approval_lab.train import save_report
 
 
 def test_split_sizes(experiment):
@@ -51,3 +52,9 @@ def test_masked_fields_are_sorted_by_impact(experiment):
 def test_report_round_trips_through_json(experiment):
     report = experiment["report"]
     assert json.loads(json.dumps(report)) == report
+
+
+def test_save_report(tmp_path):
+    target = tmp_path / "nested" / "reports"
+    save_report({"seed": 1}, target)
+    assert (target / "metrics.json").read_text() == '{\n  "seed": 1\n}\n'
