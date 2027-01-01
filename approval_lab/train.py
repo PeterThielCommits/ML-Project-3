@@ -137,6 +137,12 @@ def fit() -> tuple[dict, np.ndarray, np.ndarray, list[dict]]:
     return bundle, y_test.to_numpy(), scores, sweep
 
 
+def save_report(report: dict, reports: Path) -> None:
+    """Write the metrics as indented JSON."""
+    reports.mkdir(parents=True, exist_ok=True)
+    (reports / "metrics.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+
 def save_figure(path: Path, y, scores, sweep, cutoff: float) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.5), layout="constrained")
     color = "#304ab4"
@@ -180,8 +186,7 @@ def main() -> None:
 
     bundle, labels, scores, sweep = fit()
     report = bundle["report"]
-    args.reports.mkdir(parents=True, exist_ok=True)
-    (args.reports / "metrics.json").write_text(json.dumps(report, indent=2) + "\n")
+    save_report(report, args.reports)
     cutoff = report["holdout"]["at_selected"]["cutoff"]
     save_figure(args.reports / "evaluation.png", labels, scores, sweep, cutoff)
     save_artifact(bundle, args.artifact)
