@@ -24,6 +24,8 @@ function showDecision() {
   const approved = result.probability >= threshold;
   outcome.textContent = approved ? "Simulated approval" : "Simulated rejection";
   outcome.dataset.approved = String(approved);
+  document.querySelector("#reset-cutoff").disabled =
+    Number(cutoff.value) === Math.round(result.cutoff * 100);
 }
 
 function showResult() {

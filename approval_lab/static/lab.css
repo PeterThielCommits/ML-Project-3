@@ -117,3 +117,4 @@ figcaption { color: var(--muted); font-size: .8rem; margin-top: 7px; }
 }
 
 .result.stale .scoreline, .result.stale .ruler, .result.stale .factors { opacity: .55; }
+.subtle:disabled { cursor: default; opacity: .6; }
