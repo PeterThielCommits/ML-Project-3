@@ -126,3 +126,8 @@ def test_static_assets(client, name):
 def test_evaluation_figure_is_served(client):
     with client.get("/research/evaluation.png") as response:
         assert response.mimetype == "image/png"
+
+
+@pytest.mark.parametrize("name", ["findings.md", "../pyproject.toml", "model.joblib"])
+def test_other_files_are_not_served(client, name):
+    assert client.get(f"/research/{name}").status_code == 404
