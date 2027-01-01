@@ -7,6 +7,7 @@ from tempfile import NamedTemporaryFile
 
 import joblib
 import matplotlib
+import pandas as pd
 
 matplotlib.use("Agg")
 
@@ -69,7 +70,9 @@ def stress_test(pipeline, features, labels, scores, cutoff) -> list[dict]:
     return sorted(results, key=lambda result: result["ap_delta"])
 
 
-def data_summary(x, y, x_dev, x_test, y_test) -> dict:
+def data_summary(
+    x: pd.DataFrame, y: pd.Series, x_dev: pd.DataFrame, x_test: pd.DataFrame, y_test: pd.Series
+) -> dict:
     """Describe the snapshot and its split."""
     return {
         "sha256": DATA_DIGEST,
