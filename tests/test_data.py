@@ -61,3 +61,8 @@ def test_numeric_columns_are_numbers():
 
 def test_record_frame_keeps_feature_order():
     assert tuple(record_frame({"A15": 1, "A1": "a"}).columns) == FEATURES
+
+
+def test_omitted_fields_are_missing():
+    frame = record_frame({"A2": 30})
+    assert int(frame.isna().sum().sum()) == len(FEATURES) - 1
