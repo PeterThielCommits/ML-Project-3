@@ -13,15 +13,22 @@ from .presets import PRESETS
 ARTIFACT = ROOT / "artifacts" / "model.joblib"
 
 
-def create_app() -> Flask:
-    app = Flask(__name__)
-    app.config["MAX_CONTENT_LENGTH"] = 8 * 1024
-    path = Path(os.environ.get("APPROVAL_MODEL", ARTIFACT))
+def load_bundle(path: Path) -> dict:
+    """Read a locally trained model bundle and refuse unusable ones."""
     if not path.is_file():
         raise SystemExit("Train the model first: uv run --locked python -m approval_lab.train")
     bundle = joblib.load(path)
     if bundle.get("version") != 1:
         raise SystemExit("Unsupported model artifact. Retrain with the current code.")
+    return bundle
+
+
+def create_app() -> Flask:
+    """Build the simulator application around the trained artifact."""
+    app = Flask(__name__)
+    app.config["MAX_CONTENT_LENGTH"] = 8 * 1024
+    path = Path(os.environ.get("APPROVAL_MODEL", ARTIFACT))
+    bundle = load_bundle(path)
     report = bundle["report"]
     pipeline = bundle["model"]
     cutoff = report["holdout"]["at_selected"]["cutoff"]
