@@ -41,3 +41,7 @@ def test_policy_forbids_inline_script(client):
     policy = client.get("/").headers["Content-Security-Policy"]
     assert "unsafe-inline" not in policy
     assert "script-src 'self'" in policy
+
+
+def test_only_predictions_disable_caching(client):
+    assert client.get("/").headers.get("Cache-Control") != "no-store"
