@@ -2,6 +2,7 @@
 
 from approval_lab.data import (
     FEATURES,
+    OUTCOMES,
     load_data,
 )
 
@@ -14,3 +15,8 @@ def test_frozen_dataset_schema():
         307,
         37,
     )
+
+
+def test_labels_are_binary():
+    _, labels = load_data()
+    assert set(labels.unique()) == set(OUTCOMES.values())
