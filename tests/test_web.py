@@ -6,6 +6,7 @@ import pytest
 
 from approval_lab.data import FEATURES
 from approval_lab.presets import PRESETS
+from approval_lab.web import SECURITY_HEADERS
 
 
 def test_serving_and_explanations_reconstruct_probability(client):
@@ -27,3 +28,10 @@ def test_invalid_prediction_inputs_return_json(client, record):
     response = client.post("/api/predict", json=record)
     assert response.status_code == 400
     assert response.json["error"]
+
+
+@pytest.mark.parametrize("path", ["/", "/healthz", "/missing"])
+def test_security_headers_on_every_response(client, path):
+    headers = client.get(path).headers
+    for name, value in SECURITY_HEADERS.items():
+        assert headers[name] == value
