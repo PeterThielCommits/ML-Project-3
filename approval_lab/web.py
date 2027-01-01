@@ -24,6 +24,7 @@ SECURITY_HEADERS = {
         "default-src 'self'; script-src 'self'; style-src 'self'; "
         "base-uri 'none'; frame-ancestors 'self'; form-action 'self'"
     ),
+    "Cross-Origin-Opener-Policy": "same-origin",
     "Permissions-Policy": "camera=(), geolocation=(), microphone=()",
 }
 
