@@ -35,3 +35,11 @@ def test_published_stress_test_reproduces(experiment):
         actual = rows[expected["field"]]
         assert actual["decision_changes"] == expected["decision_changes"]
         assert actual["ap_delta"] == pytest.approx(expected["ap_delta"])
+
+
+@pytest.mark.parametrize(("document", "digits"), [("README.md", 3), ("reports/findings.md", 4)])
+def test_documented_scores_match_metrics(document, digits):
+    holdout = json.loads((ROOT / "reports" / "metrics.json").read_text())["holdout"]
+    text = (ROOT / document).read_text(encoding="utf-8")
+    for key in ("prior", "fixed_logistic", "tuned_logistic"):
+        assert f"{holdout[key]['average_precision']:.{digits}f}" in text
