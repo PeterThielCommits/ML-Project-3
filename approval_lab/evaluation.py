@@ -33,6 +33,7 @@ def operating_point(y, scores, cutoff: float) -> dict:
 
 
 def error_cost(fp: int, fn: int) -> int:
+    """Weigh false approvals and false rejections."""
     return FALSE_POSITIVE_COST * fp + FALSE_NEGATIVE_COST * fn
 
 
