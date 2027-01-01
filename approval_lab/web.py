@@ -8,61 +8,9 @@ from flask import Flask, jsonify, render_template, request, send_from_directory
 
 from .data import CATEGORIES, FEATURES, NUMERIC, ROOT, record_frame
 from .model import explain
+from .presets import PRESETS
 
 ARTIFACT = ROOT / "artifacts" / "model.joblib"
-PRESETS = {
-    "Profile A": {
-        "A1": "b",
-        "A2": 29.5,
-        "A3": 4.25,
-        "A4": "u",
-        "A5": "g",
-        "A6": "q",
-        "A7": "v",
-        "A8": 1.5,
-        "A9": "t",
-        "A10": "t",
-        "A11": 3,
-        "A12": "f",
-        "A13": "g",
-        "A14": 160,
-        "A15": 240,
-    },
-    "Profile B": {
-        "A1": "a",
-        "A2": 23.5,
-        "A3": 0.6,
-        "A4": "y",
-        "A5": "p",
-        "A6": "c",
-        "A7": "h",
-        "A8": 0.25,
-        "A9": "f",
-        "A10": "f",
-        "A11": 0,
-        "A12": "f",
-        "A13": "g",
-        "A14": 90,
-        "A15": 15,
-    },
-    "Missing fields": {
-        "A1": "b",
-        "A2": None,
-        "A3": 1.75,
-        "A4": "u",
-        "A5": "g",
-        "A6": None,
-        "A7": "v",
-        "A8": 1.0,
-        "A9": "t",
-        "A10": "f",
-        "A11": 0,
-        "A12": "t",
-        "A13": "g",
-        "A14": None,
-        "A15": 60,
-    },
-}
 
 
 def create_app() -> Flask:
