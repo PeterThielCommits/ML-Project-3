@@ -74,3 +74,11 @@ def test_bootstrap_is_reproducible():
 def test_identical_baseline_has_zero_delta():
     result = uncertainty(LABELS, SCORES, SCORES, seed=2, draws=50)
     assert result["ap_delta_vs_fixed_logistic"] == [0.0, 0.0]
+
+
+def test_intervals_are_ordered():
+    result = uncertainty(LABELS, SCORES, SCORES[::-1], seed=3, draws=100)
+    for key in ("average_precision", "roc_auc", "ap_delta_vs_fixed_logistic"):
+        low, high = result[key]
+        assert low <= high
+    assert result["draws"] == 100
