@@ -44,3 +44,9 @@ def test_identical_copy_loads(tmp_path):
 def test_every_feature_is_numeric_or_categorical():
     assert set(NUMERIC) | set(CATEGORIES) == set(FEATURES)
     assert not set(NUMERIC) & set(CATEGORIES)
+
+
+def test_dataset_codes_are_listed():
+    features, _ = load_data()
+    for field, codes in CATEGORIES.items():
+        assert set(features[field].dropna()) <= set(codes), field
