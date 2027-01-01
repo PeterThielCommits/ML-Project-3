@@ -1,5 +1,6 @@
 """Dataset loading and record validation."""
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -66,3 +67,9 @@ def test_record_frame_keeps_feature_order():
 def test_omitted_fields_are_missing():
     frame = record_frame({"A2": 30})
     assert int(frame.isna().sum().sum()) == len(FEATURES) - 1
+
+
+def test_integer_input_becomes_float():
+    value = record_frame({"A11": 3}).at[0, "A11"]
+    assert isinstance(value, np.floating)
+    assert value == 3.0
