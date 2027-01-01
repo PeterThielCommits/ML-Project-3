@@ -7,7 +7,7 @@ import joblib
 from flask import Flask, jsonify, render_template, request, send_from_directory
 
 from .data import CATEGORIES, FEATURES, NUMERIC, ROOT, record_frame
-from .model import explain
+from .model import ARTIFACT_VERSION, explain
 from .presets import PRESETS
 
 ARTIFACT = ROOT / "artifacts" / "model.joblib"
@@ -21,7 +21,7 @@ def load_bundle(path: Path) -> dict:
         bundle = joblib.load(path)
     except Exception as exc:
         raise SystemExit(f"Cannot read the model artifact. Retrain it. ({exc})") from exc
-    if bundle.get("version") != 1:
+    if not isinstance(bundle, dict) or bundle.get("version") != ARTIFACT_VERSION:
         raise SystemExit("Unsupported model artifact. Retrain with the current code.")
     return bundle
 

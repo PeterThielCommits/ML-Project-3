@@ -31,7 +31,7 @@ from .evaluation import (
     ranking,
     uncertainty,
 )
-from .model import GRID, SEED, logistic_pipeline
+from .model import ARTIFACT_VERSION, GRID, SEED, logistic_pipeline
 
 ARTIFACT = ROOT / "artifacts" / "model.joblib"
 REPORTS = ROOT / "reports"
@@ -140,7 +140,7 @@ def fit() -> tuple[dict, np.ndarray, np.ndarray, list[dict]]:
             "masked_fields": stress_test(pipeline, x_test, y_test, scores, cutoff),
         },
     }
-    bundle = {"version": 1, "model": pipeline, "report": report}
+    bundle = {"version": ARTIFACT_VERSION, "model": pipeline, "report": report}
     return bundle, y_test.to_numpy(), scores, sweep
 
 

@@ -11,6 +11,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from .data import CATEGORIES, NUMERIC
 
 SEED = 2026
+ARTIFACT_VERSION = 1
 GRID = {
     "logistic__C": [0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0],
     "logistic__class_weight": [None, "balanced"],
