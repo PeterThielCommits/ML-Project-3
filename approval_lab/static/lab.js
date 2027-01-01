@@ -10,6 +10,8 @@ const score = document.querySelector("#score");
 let profileRevision = 0;
 let result = JSON.parse(workbench.dataset.initial);
 
+const percent = (value, digits = 0) => `${(value * 100).toFixed(digits)}%`;
+
 function showDecision() {
   const threshold = Number(cutoff.value) / 100;
   document.querySelector("#cutoff-value").textContent = `${cutoff.value}%`;
@@ -21,7 +23,7 @@ function showDecision() {
 
 function showResult() {
   score.textContent =
-    `${(result.probability * 100).toFixed(1)}%`;
+    percent(result.probability, 1);
   document.querySelector("#gauge").value = result.probability;
   const rows = result.contributions.slice(0, 4).map(({field, log_odds}) => {
     const row = document.createElement("li");
