@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from approval_lab.evaluation import choose_cutoff, operating_point
+from approval_lab.evaluation import choose_cutoff, error_cost, operating_point
 
 
 def test_threshold_cost_and_tie_breaking():
@@ -41,3 +41,8 @@ def test_no_approvals_gives_zero_precision():
 
 def test_balanced_accuracy():
     assert operating_point(LABELS, SCORES, 0.5)["balanced_accuracy"] == 0.5
+
+
+@pytest.mark.parametrize(("fp", "fn", "cost"), [(0, 0, 0), (1, 0, 2), (0, 1, 1), (3, 4, 10)])
+def test_error_cost(fp, fn, cost):
+    assert error_cost(fp, fn) == cost
