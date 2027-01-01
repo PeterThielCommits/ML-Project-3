@@ -38,6 +38,7 @@ def load_data() -> tuple[pd.DataFrame, pd.Series]:
 
 
 def record_frame(record: dict) -> pd.DataFrame:
+    """Validate one submitted record and shape it like the training table."""
     extras = set(record) - set(FEATURES)
     if extras:
         raise ValueError("Unrecognized fields: " + ", ".join(sorted(extras)))
