@@ -62,6 +62,8 @@ With `make` installed, `make setup train serve` does the same.
 `null` values are imputed. At least one field is required. The response includes
 the score, trained cutoff, simulated label, intercept, individual field
 contributions and imputed fields. Input errors return a JSON message with HTTP 400.
+Bodies over 8 KiB return 413, and methods other than `POST` return 405.
+`GET /healthz` reports whether the model is loaded.
 
 ```sh
 curl -sS http://localhost:3000/api/predict \
