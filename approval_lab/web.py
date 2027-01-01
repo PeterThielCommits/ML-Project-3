@@ -56,6 +56,7 @@ def create_app() -> Flask:
     cutoff = report["holdout"]["at_selected"]["cutoff"]
 
     def score(record: dict) -> dict:
+        """Validate, score and explain one record."""
         frame = record_frame(record)
         probability = float(pipeline.predict_proba(frame)[0, 1])
         intercept, contributions = explain(pipeline, frame)
