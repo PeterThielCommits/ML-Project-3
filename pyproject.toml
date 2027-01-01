@@ -21,7 +21,8 @@ dev = ["pytest>=8.3,<9", "ruff>=0.11,<1"]
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM", "C4", "PT", "RET", "PTH", "N", "PIE", "PERF", "FURB", "ARG", "LOG", "DTZ"]
+allowed-confusables = ["−", "–"]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "PT", "RET", "PTH", "N", "PIE", "PERF", "FURB", "ARG", "LOG", "DTZ", "RUF"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
