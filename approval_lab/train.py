@@ -23,7 +23,14 @@ from sklearn.model_selection import (
 )
 
 from .data import DATA_DIGEST, FEATURES, ROOT, load_data
-from .evaluation import choose_cutoff, operating_point, ranking, uncertainty
+from .evaluation import (
+    FALSE_NEGATIVE_COST,
+    FALSE_POSITIVE_COST,
+    choose_cutoff,
+    operating_point,
+    ranking,
+    uncertainty,
+)
 from .model import GRID, SEED, logistic_pipeline
 
 ARTIFACT = ROOT / "artifacts" / "model.joblib"
@@ -161,11 +168,16 @@ def plot_roc(axis, y, scores, color: str) -> None:
 def plot_cost(axis, sweep: list[dict], cutoff: float, color: str) -> None:
     axis.plot([p["cutoff"] for p in sweep], [p["cost"] for p in sweep], color=color)
     axis.axvline(cutoff, color="#a53c22", linestyle=":", label=f"Selected {cutoff:.2f}")
-    axis.set(xlabel="Cutoff", ylabel="Error cost (2 FP + FN)", title="Development cutoff sweep")
+    axis.set(
+        xlabel="Cutoff",
+        ylabel=f"Error cost ({FALSE_POSITIVE_COST} FP + {FALSE_NEGATIVE_COST} FN)",
+        title="Development cutoff sweep",
+    )
     axis.legend(frameon=False, fontsize=8)
 
 
 def save_figure(path: Path, y, scores, sweep, cutoff: float) -> None:
+    """Draw the three evaluation panels side by side."""
     fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.5), layout="constrained")
     color = "#304ab4"
     plot_precision_recall(axes[0], y, scores, color)
