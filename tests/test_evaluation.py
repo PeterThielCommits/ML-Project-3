@@ -21,3 +21,7 @@ SCORES = np.array([0.1, 0.6, 0.4, 0.7])
 def test_confusion_counts():
     point = operating_point(LABELS, SCORES, 0.5)
     assert (point["tn"], point["fp"], point["fn"], point["tp"]) == (1, 1, 1, 1)
+
+
+def test_score_at_cutoff_is_approved():
+    assert operating_point(LABELS, SCORES, 0.7)["tp"] == 1
