@@ -6,6 +6,7 @@ import pickle
 import joblib
 import pytest
 
+from approval_lab import train
 from approval_lab.data import FEATURES
 from approval_lab.train import save_artifact, save_figure, save_report
 
@@ -83,3 +84,12 @@ def test_save_figure_writes_png(fitted, tmp_path):
     path = tmp_path / "evaluation.png"
     save_figure(path, labels, scores, sweep, 0.65)
     assert path.read_bytes().startswith(b"\x89PNG")
+
+
+def test_main_writes_artifact_and_reports(fitted, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(train, "fit", lambda: fitted)
+    artifact, reports = tmp_path / "model.joblib", tmp_path / "reports"
+    train.main(["--artifact", str(artifact), "--reports", str(reports)])
+    assert artifact.is_file()
+    assert {path.name for path in reports.iterdir()} == {"metrics.json", "evaluation.png"}
+    assert "Holdout AP 0.891" in capsys.readouterr().out
