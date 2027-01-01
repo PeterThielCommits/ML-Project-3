@@ -5,7 +5,8 @@ from pathlib import Path
 
 import joblib
 import sklearn
-from flask import Flask, jsonify, render_template, request, send_from_directory
+from flask import Flask, Response, jsonify, render_template, request, send_from_directory
+from werkzeug.exceptions import HTTPException, MethodNotAllowed
 
 from .data import CATEGORIES, FEATURES, NUMERIC, ROOT, record_frame
 from .model import ARTIFACT_VERSION, explain
@@ -71,7 +72,7 @@ def create_app() -> Flask:
         }
 
     @app.get("/")
-    def home():
+    def home() -> str:
         return render_template(
             "index.html",
             fields=FEATURES,
@@ -84,7 +85,7 @@ def create_app() -> Flask:
         )
 
     @app.post("/api/predict")
-    def predict():
+    def predict() -> Response | tuple[Response, int]:
         record = request.get_json(silent=True)
         if not isinstance(record, dict):
             return jsonify(error="Send a JSON object with A1–A15 fields."), 400
@@ -94,11 +95,13 @@ def create_app() -> Flask:
             return jsonify(error=str(exc)), 400
 
     @app.errorhandler(413)
-    def too_large(_error):
+    def too_large(_error: HTTPException) -> tuple[Response, int]:
         return jsonify(error="Request exceeds the 8 KiB limit."), 413
 
     @app.errorhandler(405)
-    def wrong_method(error):
+    def wrong_method(
+        error: MethodNotAllowed,
+    ) -> MethodNotAllowed | tuple[Response, int]:
         if request.path != "/api/predict":
             return error
         response = jsonify(error="Use POST to score a profile.")
@@ -106,16 +109,16 @@ def create_app() -> Flask:
         return response, 405
 
     @app.get("/healthz")
-    def health():
+    def health() -> Response:
         return jsonify(status="ready")
 
     @app.get("/research/<any(metrics.json,evaluation.png):filename>")
-    def research(filename):
+    def research(filename: str) -> Response:
         directory = os.environ.get("APPROVAL_REPORTS", ROOT / "reports")
         return send_from_directory(directory, filename)
 
     @app.after_request
-    def security_headers(response):
+    def security_headers(response: Response) -> Response:
         response.headers.update(SECURITY_HEADERS)
         if request.path == "/api/predict":
             response.headers["Cache-Control"] = "no-store"
