@@ -37,3 +37,7 @@ def test_precision_and_recall():
 def test_no_approvals_gives_zero_precision():
     point = operating_point(LABELS, SCORES, 1.0)
     assert (point["precision"], point["recall"]) == (0.0, 0.0)
+
+
+def test_balanced_accuracy():
+    assert operating_point(LABELS, SCORES, 0.5)["balanced_accuracy"] == 0.5
