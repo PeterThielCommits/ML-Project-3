@@ -69,3 +69,8 @@ def test_perfect_ranking():
 def test_bootstrap_is_reproducible():
     first = uncertainty(LABELS, SCORES, SCORES, seed=1, draws=50)
     assert first == uncertainty(LABELS, SCORES, SCORES, seed=1, draws=50)
+
+
+def test_identical_baseline_has_zero_delta():
+    result = uncertainty(LABELS, SCORES, SCORES, seed=2, draws=50)
+    assert result["ap_delta_vs_fixed_logistic"] == [0.0, 0.0]
