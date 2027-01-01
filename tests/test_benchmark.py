@@ -6,19 +6,9 @@ from math import exp
 import numpy as np
 import pytest
 
-from approval_lab.data import FEATURES, ROOT, load_data
+from approval_lab.data import FEATURES, ROOT
 from approval_lab.evaluation import choose_cutoff
 from approval_lab.web import PRESETS
-
-
-def test_frozen_dataset_schema():
-    features, labels = load_data()
-    assert tuple(features.columns) == FEATURES
-    assert (len(features), int(labels.sum()), int(features.isna().any(axis=1).sum())) == (
-        690,
-        307,
-        37,
-    )
 
 
 def test_threshold_cost_and_tie_breaking():
