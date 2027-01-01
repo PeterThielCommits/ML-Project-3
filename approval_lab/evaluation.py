@@ -37,9 +37,12 @@ def error_cost(fp: int, fn: int) -> int:
     return FALSE_POSITIVE_COST * fp + FALSE_NEGATIVE_COST * fn
 
 
+CUTOFF_STEPS = 100
+
+
 def choose_cutoff(y, scores) -> tuple[float, list[dict]]:
     """Return the cheapest cutoff and the full sweep; ties take the higher cutoff."""
-    sweep = [operating_point(y, scores, i / 100) for i in range(101)]
+    sweep = [operating_point(y, scores, i / CUTOFF_STEPS) for i in range(CUTOFF_STEPS + 1)]
     best = min(sweep, key=lambda point: (point["cost"], -point["cutoff"]))
     return best["cutoff"], sweep
 
