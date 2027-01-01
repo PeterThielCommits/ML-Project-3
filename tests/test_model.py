@@ -32,3 +32,12 @@ def test_contributions_rebuild_probability(experiment, name):
     intercept, contributions = explain(experiment["model"], frame)
     expected = 1 / (1 + exp(-(intercept + sum(contributions.values()))))
     assert experiment["model"].predict_proba(frame)[0, 1] == pytest.approx(expected)
+
+
+def test_missing_numeric_matches_median(experiment):
+    pipeline = experiment["model"]
+    numeric = pipeline.named_steps["preprocess"].named_transformers_["numeric"]
+    median = float(numeric.named_steps["fill"].statistics_[0])
+    _, filled = explain(pipeline, record_frame({"A1": "a"}))
+    _, explicit = explain(pipeline, record_frame({"A1": "a", "A2": median}))
+    assert filled["A2"] == pytest.approx(explicit["A2"])
