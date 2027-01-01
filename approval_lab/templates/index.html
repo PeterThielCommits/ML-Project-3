@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore a reproducible logistic regression benchmark of historical credit card approvals.">
+  <meta name="theme-color" content="#293fa7">
+  <meta property="og:title" content="Credit Approval Lab">
+  <meta property="og:description" content="A reproducible logistic regression benchmark of historical credit card approvals.">
+  <meta property="og:type" content="website">
   <title>Credit Approval Lab</title>
   <link rel="icon" href="{{ url_for('static', filename='icon.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='lab.css') }}">
@@ -13,9 +17,9 @@
   <a class="skip" href="#workbench">Skip to the simulator</a>
   <header class="top">
     <div class="wrap top-inner">
-      <a class="wordmark" href="#"><img class="mark" src="{{ url_for('static', filename='icon.png') }}" width="30" height="30" alt=""> Approval Lab</a>
+      <a class="wordmark" href="{{ url_for('home') }}"><img class="mark" src="{{ url_for('static', filename='icon.png') }}" width="30" height="30" alt=""> Approval Lab</a>
       <nav aria-label="Main">
-        <a class="active" href="#workbench">Simulator</a>
+        <a class="active" href="#workbench" aria-current="location">Simulator</a>
         <a href="#evidence">Evaluation</a>
         <a href="https://github.com/PeterThielCommits/ML-Project-3">GitHub</a>
       </nav>
@@ -54,7 +58,7 @@
             <label for="{{ field }}">
               <span>{{ field }} <small>{{ 'Number' if field in numeric else 'Category' }}</small></span>
               {% if field in numeric %}
-              <input id="{{ field }}" name="{{ field }}" type="number" step="any" min="-1000000000" max="1000000000" placeholder="Missing">
+              <input id="{{ field }}" name="{{ field }}" type="number" inputmode="decimal" step="any" min="-1000000000" max="1000000000" placeholder="Missing">
               {% else %}
               <select id="{{ field }}" name="{{ field }}">
                 <option value="">Missing</option>
@@ -68,6 +72,7 @@
             <button class="primary" type="submit">Score profile</button>
             <button class="subtle" type="button" id="clear">Clear inputs</button>
           </div>
+          <noscript><p class="status">Scoring needs JavaScript. The evaluation below works without it.</p></noscript>
           <p class="status" id="form-status" role="status"></p>
         </form>
       </div>
@@ -110,6 +115,7 @@
       </div>
       <div class="table-wrap">
         <table>
+          <caption class="visually-hidden">Holdout metrics by model</caption>
           <thead><tr><th scope="col">Model</th><th scope="col">Average precision</th><th scope="col">ROC AUC</th><th scope="col">Brier score</th></tr></thead>
           <tbody>
             {% for key, label in [('prior','Class prior'),('fixed_logistic','Fixed logistic'),('tuned_logistic','Tuned logistic')] %}
@@ -120,7 +126,7 @@
         </table>
       </div>
       <figure>
-        <a href="{{ url_for('research', filename='evaluation.png') }}" aria-label="Open the evaluation figure at full size"><img src="{{ url_for('research', filename='evaluation.png') }}" width="1710" height="525"
+        <a href="{{ url_for('research', filename='evaluation.png') }}" aria-label="Open the evaluation figure at full size"><img src="{{ url_for('research', filename='evaluation.png') }}" width="1710" height="525" loading="lazy" decoding="async"
              alt="Precision–recall and ROC curves on the holdout set, followed by error cost by cutoff on development scores."></a>
         <figcaption>The cutoff minimizes an illustrative cost of two units per false positive and one per false negative using out-of-fold development scores.</figcaption>
       </figure>
@@ -130,6 +136,7 @@
   <footer class="wrap footer">
     <span>Credit Approval Lab · Research demo</span>
     <a href="https://doi.org/10.24432/C5FS30">UCI data and attribution</a>
+    <a href="https://creativecommons.org/licenses/by/4.0/">Data licensed CC BY 4.0</a>
   </footer>
 </body>
 </html>

@@ -8,6 +8,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "data" / "crx.data"
+OUTCOMES = {"+": 1, "-": 0}
+NUMERIC_LIMIT = 1e9
 DATA_DIGEST = "fff49bc186cbddb3ace7371d40d9fbbb3af4f126019c13ff3f562249b1454f4d"
 
 FEATURES = tuple(f"A{i}" for i in range(1, 16))
@@ -25,18 +27,36 @@ CATEGORIES = {
 }
 
 
-def load_data() -> tuple[pd.DataFrame, pd.Series]:
-    if sha256(DATA_PATH.read_bytes()).hexdigest() != DATA_DIGEST:
+def load_data(path: Path = DATA_PATH) -> tuple[pd.DataFrame, pd.Series]:
+    """Return the verified feature table and binary approval labels."""
+    if sha256(path.read_bytes()).hexdigest() != DATA_DIGEST:
         raise ValueError("Credit Approval snapshot differs from the recorded UCI file.")
 
-    table = pd.read_csv(DATA_PATH, header=None, names=[*FEATURES, "outcome"], na_values="?")
-    labels = table.pop("outcome").map({"+": 1, "-": 0}).astype(int)
+    table = pd.read_csv(path, header=None, names=[*FEATURES, "outcome"], na_values="?")
+    labels = table.pop("outcome").map(OUTCOMES).astype(int)
     if table.duplicated().any():
         raise ValueError("Duplicate feature rows would violate the split protocol.")
     return table, labels
 
 
+def _numeric_value(field: str, value: object) -> float:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not -NUMERIC_LIMIT <= value <= NUMERIC_LIMIT
+    ):
+        raise ValueError(f"{field} requires a finite number between −1e9 and 1e9.")
+    return float(value)
+
+
+def _category_value(field: str, value: object) -> str:
+    if not isinstance(value, str) or value not in CATEGORIES[field]:
+        raise ValueError(f"{field} requires a listed category code.")
+    return value
+
+
 def record_frame(record: dict) -> pd.DataFrame:
+    """Validate one submitted record and shape it like the training table."""
     extras = set(record) - set(FEATURES)
     if extras:
         raise ValueError("Unrecognized fields: " + ", ".join(sorted(extras)))
@@ -46,17 +66,9 @@ def record_frame(record: dict) -> pd.DataFrame:
         if value is None:
             row[field] = np.nan
         elif field in NUMERIC:
-            if (
-                isinstance(value, bool)
-                or not isinstance(value, (int, float))
-                or not -1e9 <= value <= 1e9
-            ):
-                raise ValueError(f"{field} requires a finite number between −1e9 and 1e9.")
-            row[field] = float(value)
-        elif not isinstance(value, str) or value not in CATEGORIES[field]:
-            raise ValueError(f"{field} requires a listed category code.")
+            row[field] = _numeric_value(field, value)
         else:
-            row[field] = value
+            row[field] = _category_value(field, value)
 
     if all(pd.isna(value) for value in row.values()):
         raise ValueError("Enter at least one field to score a record.")

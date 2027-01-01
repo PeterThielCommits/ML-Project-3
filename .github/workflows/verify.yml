@@ -2,22 +2,32 @@ name: Verify
 
 on:
   pull_request:
+  workflow_dispatch:
   push:
     branches: [main]
 
 permissions:
   contents: read
 
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: Lint and reproduce benchmark
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      OMP_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@v7
         with:
           version: '0.13.9'
+          enable-cache: true
           python-version: '3.12'
       - run: uv sync --locked
       - run: uv run --locked ruff check .

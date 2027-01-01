@@ -4,6 +4,7 @@ version = "1.0.0"
 description = "A reproducible UCI credit approval benchmark and research simulator"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
+keywords = ["logistic-regression", "reproducibility", "flask", "credit-approval"]
 dependencies = [
     "flask>=3.1,<4",
     "joblib>=1.4,<2",
@@ -21,7 +22,10 @@ dev = ["pytest>=8.3,<9", "ruff>=0.11,<1"]
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+pydocstyle = { convention = "pep257" }
+per-file-ignores = { "tests/*" = ["ANN", "D103"] }
+allowed-confusables = ["−", "–"]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "PT", "RET", "PTH", "N", "PIE", "PERF", "FURB", "ARG", "LOG", "DTZ", "RUF", "ANN", "D"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

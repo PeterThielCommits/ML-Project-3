@@ -44,7 +44,7 @@ resulting out-of-fold scores and assigns two cost units to false approvals and
 one to false rejections. These are hypothetical weights.
 
 | Cutoff | TN | FP | FN | TP | Precision | Recall | Balanced accuracy | Cost |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0.50 | 74 | 22 | 7 | 70 | 0.761 | 0.909 | 0.840 | 51 |
 | 0.65 | 78 | 18 | 12 | 65 | 0.783 | 0.844 | 0.828 | 48 |
 

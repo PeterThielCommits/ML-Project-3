@@ -1,5 +1,7 @@
 # Credit Approval Lab
 
+[![Verify](https://github.com/PeterThielCommits/ML-Project-3/actions/workflows/verify.yml/badge.svg)](https://github.com/PeterThielCommits/ML-Project-3/actions/workflows/verify.yml)
+
 A reproducible study of historical credit card approvals using regularized logistic
 regression, with a browser simulator for fictional profiles. The study uses the
 [UCI Credit Approval dataset](https://doi.org/10.24432/C5FS30) and builds on the
@@ -45,12 +47,23 @@ to `artifacts/model.joblib` and the evaluation to `reports/`. Load only artifact
 you trained locally or obtained from a trusted source because joblib can execute
 code during deserialization.
 
+With `make` installed, `make setup train serve` does the same.
+
+### Configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `APPROVAL_MODEL` | `artifacts/model.joblib` | Model bundle loaded at startup |
+| `APPROVAL_REPORTS` | `reports/` | Directory behind `/research/` |
+
 ### Prediction API
 
 `POST /api/predict` accepts a JSON object keyed by A1–A15. Omitted fields and
 `null` values are imputed. At least one field is required. The response includes
 the score, trained cutoff, simulated label, intercept, individual field
 contributions and imputed fields. Input errors return a JSON message with HTTP 400.
+Bodies over 8 KiB return 413, and methods other than `POST` return 405.
+`GET /healthz` reports whether the model is loaded.
 
 ```sh
 curl -sS http://localhost:3000/api/predict \
@@ -63,6 +76,16 @@ uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked pytest
 ```
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `approval_lab/` | Data checks, model, training and the Flask simulator |
+| `data/` | Frozen UCI snapshot and its attribution |
+| `docs/` | Research protocol |
+| `reports/` | Published metrics, figure and findings |
+| `tests/` | Behaviour and reproducibility checks |
 
 ## Scope
 

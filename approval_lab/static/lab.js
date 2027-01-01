@@ -1,3 +1,4 @@
+const REQUEST_TIMEOUT_MS = 10_000;
 const workbench = document.querySelector("#workbench");
 const presets = JSON.parse(workbench.dataset.presets);
 const form = document.querySelector("#profile");
@@ -6,21 +7,31 @@ const presetButtons = [...document.querySelectorAll(".preset")];
 const status = document.querySelector("#form-status");
 const cutoff = document.querySelector("#cutoff");
 const run = form.querySelector('button[type="submit"]');
+const score = document.querySelector("#score");
 let profileRevision = 0;
 let result = JSON.parse(workbench.dataset.initial);
+
+const percent = (value, digits = 0) => `${(value * 100).toFixed(digits)}%`;
+
+function markStale(stale) {
+  document.querySelector(".result").classList.toggle("stale", stale);
+}
 
 function showDecision() {
   const threshold = Number(cutoff.value) / 100;
   document.querySelector("#cutoff-value").textContent = `${cutoff.value}%`;
+  cutoff.setAttribute("aria-valuetext", `${cutoff.value}%`);
   const outcome = document.querySelector("#outcome");
   const approved = result.probability >= threshold;
   outcome.textContent = approved ? "Simulated approval" : "Simulated rejection";
   outcome.dataset.approved = String(approved);
+  document.querySelector("#reset-cutoff").disabled =
+    Number(cutoff.value) === Math.round(result.cutoff * 100);
 }
 
 function showResult() {
-  document.querySelector("#score").textContent =
-    `${(result.probability * 100).toFixed(1)}%`;
+  score.textContent =
+    percent(result.probability, 1);
   document.querySelector("#gauge").value = result.probability;
   const rows = result.contributions.slice(0, 4).map(({field, log_odds}) => {
     const row = document.createElement("li");
@@ -36,11 +47,13 @@ function showResult() {
   document.querySelector("#imputed").textContent = result.missing.length
     ? `Filled by model: ${result.missing.join(", ")}`
     : "All 15 inputs supplied.";
+  markStale(false);
   showDecision();
 }
 
 function loadProfile(values, name) {
   profileRevision += 1;
+  markStale(true);
   controls.forEach(control => {
     control.value = values[control.name] ?? "";
   });
@@ -58,6 +71,7 @@ for (const button of presetButtons) {
 
 form.addEventListener("input", () => {
   profileRevision += 1;
+  markStale(true);
   presetButtons.forEach(button => button.setAttribute("aria-pressed", "false"));
   status.textContent = "Inputs changed. Score profile to update the readout.";
 });
@@ -76,23 +90,31 @@ form.addEventListener("submit", async event => {
     control.value === "" ? null : control.type === "number" ? control.valueAsNumber : control.value,
   ]));
   run.disabled = true;
+  form.setAttribute("aria-busy", "true");
   status.textContent = "Scoring profile…";
   try {
     const response = await fetch("/api/predict", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify(record),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || "The model could not score this profile.");
+    const payload = await response.json().catch(() => null);
+    if (!response.ok || !payload) {
+      throw new Error(payload?.error || "The model could not score this profile.");
+    }
     if (profileRevision !== submittedRevision) return;
     result = payload;
     showResult();
-    status.textContent = `Profile scored. Estimated historical approval: ${document.querySelector("#score").textContent}.`;
+    status.textContent = `Profile scored. Estimated historical approval: ${score.textContent}.`;
   } catch (error) {
-    if (profileRevision === submittedRevision) status.textContent = error.message;
+    if (profileRevision === submittedRevision) {
+      const offline = error.name === "TimeoutError" || error instanceof TypeError;
+      status.textContent = offline ? "The server did not respond. Try again." : error.message;
+    }
   } finally {
     run.disabled = false;
+    form.removeAttribute("aria-busy");
   }
 });
 

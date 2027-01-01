@@ -11,13 +11,18 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from .data import CATEGORIES, NUMERIC
 
 SEED = 2026
+ARTIFACT_VERSION = 1
 GRID = {
     "logistic__C": [0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0],
     "logistic__class_weight": [None, "balanced"],
 }
 
 
+MAX_ITERATIONS = 2000
+
+
 def logistic_pipeline() -> Pipeline:
+    """Build an unfitted pipeline whose preprocessing is learned per fold."""
     numeric = Pipeline([("fill", SimpleImputer(strategy="median")), ("scale", StandardScaler())])
     categorical = Pipeline(
         [
@@ -28,7 +33,9 @@ def logistic_pipeline() -> Pipeline:
     transform = ColumnTransformer(
         [("numeric", numeric, list(NUMERIC)), ("category", categorical, list(CATEGORIES))]
     )
-    return Pipeline([("preprocess", transform), ("logistic", LogisticRegression(max_iter=2000))])
+    return Pipeline(
+        [("preprocess", transform), ("logistic", LogisticRegression(max_iter=MAX_ITERATIONS))]
+    )
 
 
 def explain(pipeline: Pipeline, frame: pd.DataFrame) -> tuple[float, dict[str, float]]:
