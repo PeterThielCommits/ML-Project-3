@@ -25,3 +25,9 @@ def test_best_parameters_top_the_grid(experiment):
 
 def test_prior_baseline_is_uninformative(experiment):
     assert experiment["report"]["holdout"]["prior"]["roc_auc"] == 0.5
+
+
+def test_model_beats_the_prior(experiment):
+    holdout = experiment["report"]["holdout"]
+    assert holdout["tuned_logistic"]["average_precision"] > 0.8
+    assert holdout["tuned_logistic"]["brier"] < holdout["prior"]["brier"]
