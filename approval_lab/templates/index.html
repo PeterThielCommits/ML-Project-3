@@ -115,6 +115,7 @@
       </div>
       <div class="table-wrap">
         <table>
+          <caption class="visually-hidden">Holdout metrics by model</caption>
           <thead><tr><th scope="col">Model</th><th scope="col">Average precision</th><th scope="col">ROC AUC</th><th scope="col">Brier score</th></tr></thead>
           <tbody>
             {% for key, label in [('prior','Class prior'),('fixed_logistic','Fixed logistic'),('tuned_logistic','Tuned logistic')] %}
