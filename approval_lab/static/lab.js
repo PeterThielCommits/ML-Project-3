@@ -80,6 +80,7 @@ form.addEventListener("submit", async event => {
     control.value === "" ? null : control.type === "number" ? control.valueAsNumber : control.value,
   ]));
   run.disabled = true;
+  form.setAttribute("aria-busy", "true");
   status.textContent = "Scoring profile…";
   try {
     const response = await fetch("/api/predict", {
@@ -103,6 +104,7 @@ form.addEventListener("submit", async event => {
     }
   } finally {
     run.disabled = false;
+    form.removeAttribute("aria-busy");
   }
 });
 
