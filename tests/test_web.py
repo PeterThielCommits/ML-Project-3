@@ -81,3 +81,10 @@ def test_contributions_are_ordered_by_magnitude(client):
     parts = client.post("/api/predict", json=PRESETS["Profile A"]).json["contributions"]
     sizes = [abs(part["log_odds"]) for part in parts]
     assert sizes == sorted(sizes, reverse=True)
+
+
+@pytest.mark.parametrize("name", list(PRESETS))
+def test_outcome_follows_cutoff(client, name):
+    payload = client.post("/api/predict", json=PRESETS[name]).json
+    approved = payload["probability"] >= payload["cutoff"]
+    assert payload["outcome"] == ("approval" if approved else "rejection")
