@@ -39,6 +39,16 @@ def load_data() -> tuple[pd.DataFrame, pd.Series]:
     return table, labels
 
 
+def _numeric_value(field: str, value: object) -> float:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not -NUMERIC_LIMIT <= value <= NUMERIC_LIMIT
+    ):
+        raise ValueError(f"{field} requires a finite number between −1e9 and 1e9.")
+    return float(value)
+
+
 def record_frame(record: dict) -> pd.DataFrame:
     """Validate one submitted record and shape it like the training table."""
     extras = set(record) - set(FEATURES)
@@ -50,13 +60,7 @@ def record_frame(record: dict) -> pd.DataFrame:
         if value is None:
             row[field] = np.nan
         elif field in NUMERIC:
-            if (
-                isinstance(value, bool)
-                or not isinstance(value, (int, float))
-                or not -NUMERIC_LIMIT <= value <= NUMERIC_LIMIT
-            ):
-                raise ValueError(f"{field} requires a finite number between −1e9 and 1e9.")
-            row[field] = float(value)
+            row[field] = _numeric_value(field, value)
         elif not isinstance(value, str) or value not in CATEGORIES[field]:
             raise ValueError(f"{field} requires a listed category code.")
         else:
