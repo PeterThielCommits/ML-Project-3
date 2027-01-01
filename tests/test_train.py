@@ -93,3 +93,11 @@ def test_main_writes_artifact_and_reports(fitted, tmp_path, monkeypatch, capsys)
     assert artifact.is_file()
     assert {path.name for path in reports.iterdir()} == {"metrics.json", "evaluation.png"}
     assert "Holdout AP 0.891" in capsys.readouterr().out
+
+
+def test_help_describes_options(capsys):
+    with pytest.raises(SystemExit):
+        train.main(["--help"])
+    output = capsys.readouterr().out
+    assert "model output file" in output
+    assert "report directory" in output
