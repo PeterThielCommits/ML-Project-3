@@ -2,10 +2,15 @@
 
 import pytest
 
-from approval_lab.data import record_frame
+from approval_lab.data import FEATURES, record_frame
 from approval_lab.presets import PRESETS
 
 
 @pytest.mark.parametrize("name", list(PRESETS))
 def test_preset_is_a_valid_record(name):
     assert len(record_frame(PRESETS[name])) == 1
+
+
+@pytest.mark.parametrize("name", list(PRESETS))
+def test_preset_lists_every_field(name):
+    assert tuple(PRESETS[name]) == FEATURES
