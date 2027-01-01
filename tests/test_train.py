@@ -21,3 +21,7 @@ def test_best_parameters_top_the_grid(experiment):
     best = max(selection["grid"], key=lambda row: row["mean_ap"])
     assert best["parameters"] == selection["best_parameters"]
     assert best["mean_ap"] == pytest.approx(selection["mean_cv_ap"])
+
+
+def test_prior_baseline_is_uninformative(experiment):
+    assert experiment["report"]["holdout"]["prior"]["roc_auc"] == 0.5
