@@ -9,6 +9,7 @@ from approval_lab.data import (
     DATA_PATH,
     FEATURES,
     NUMERIC,
+    NUMERIC_LIMIT,
     OUTCOMES,
     load_data,
     record_frame,
@@ -73,3 +74,8 @@ def test_integer_input_becomes_float():
     value = record_frame({"A11": 3}).at[0, "A11"]
     assert isinstance(value, np.floating)
     assert value == 3.0
+
+
+@pytest.mark.parametrize("value", [-NUMERIC_LIMIT, 0, NUMERIC_LIMIT])
+def test_numeric_limits_are_inclusive(value):
+    assert record_frame({"A2": value}).at[0, "A2"] == value
