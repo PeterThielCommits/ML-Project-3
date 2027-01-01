@@ -1,6 +1,7 @@
 """Metrics, operating-point selection and conditional bootstrap intervals."""
 
 import numpy as np
+from numpy.typing import ArrayLike
 from sklearn.metrics import (
     average_precision_score,
     balanced_accuracy_score,
@@ -15,7 +16,7 @@ FALSE_POSITIVE_COST = 2
 FALSE_NEGATIVE_COST = 1
 
 
-def operating_point(y, scores, cutoff: float) -> dict:
+def operating_point(y: ArrayLike, scores: np.ndarray, cutoff: float) -> dict:
     """Summarize decisions at one cutoff, approving scores at or above it."""
     decisions = scores >= cutoff
     tn, fp, fn, tp = map(int, confusion_matrix(y, decisions, labels=[0, 1]).ravel())
@@ -40,14 +41,14 @@ def error_cost(fp: int, fn: int) -> int:
 CUTOFF_STEPS = 100
 
 
-def choose_cutoff(y, scores) -> tuple[float, list[dict]]:
+def choose_cutoff(y: ArrayLike, scores: np.ndarray) -> tuple[float, list[dict]]:
     """Return the cheapest cutoff and the full sweep; ties take the higher cutoff."""
     sweep = [operating_point(y, scores, i / CUTOFF_STEPS) for i in range(CUTOFF_STEPS + 1)]
     best = min(sweep, key=lambda point: (point["cost"], -point["cutoff"]))
     return best["cutoff"], sweep
 
 
-def ranking(y, scores) -> dict:
+def ranking(y: ArrayLike, scores: ArrayLike) -> dict:
     """Report ranking quality and probability error."""
     return {
         "average_precision": float(average_precision_score(y, scores)),
@@ -60,7 +61,9 @@ BOOTSTRAP_DRAWS = 2000
 INTERVAL = (0.025, 0.975)
 
 
-def uncertainty(y, scores, baseline, seed: int, draws: int = BOOTSTRAP_DRAWS) -> dict:
+def uncertainty(
+    y: ArrayLike, scores: ArrayLike, baseline: ArrayLike, seed: int, draws: int = BOOTSTRAP_DRAWS
+) -> dict:
     """Pair bootstrap resamples by test row and hold the class counts fixed."""
     y, scores, baseline = map(np.asarray, (y, scores, baseline))
     rng = np.random.default_rng(seed)
