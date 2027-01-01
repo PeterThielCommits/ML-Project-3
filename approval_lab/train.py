@@ -72,6 +72,20 @@ def data_summary(x, y, x_dev, x_test, y_test) -> dict:
     }
 
 
+def grid_results(search: GridSearchCV) -> list[dict]:
+    """List every candidate with its cross-validated average precision."""
+    results = search.cv_results_
+    return [
+        {"parameters": p, "mean_ap": float(mean), "std_ap": float(std)}
+        for p, mean, std in zip(
+            results["params"],
+            results["mean_test_score"],
+            results["std_test_score"],
+            strict=True,
+        )
+    ]
+
+
 def fit() -> tuple[dict, np.ndarray, np.ndarray, list[dict]]:
     """Run the protocol and return the model bundle plus holdout and sweep data."""
     x, y = load_data()
@@ -91,7 +105,6 @@ def fit() -> tuple[dict, np.ndarray, np.ndarray, list[dict]]:
     scores = pipeline.predict_proba(x_test)[:, 1]
     fixed_scores = fixed.predict_proba(x_test)[:, 1]
     prior_scores = prior.predict_proba(x_test)[:, 1]
-    raw_grid = search.cv_results_
     report = {
         "data": data_summary(x, y, x_dev, x_test, y_test),
         "seed": SEED,
@@ -99,15 +112,7 @@ def fit() -> tuple[dict, np.ndarray, np.ndarray, list[dict]]:
         "selection": {
             "best_parameters": search.best_params_,
             "mean_cv_ap": float(search.best_score_),
-            "grid": [
-                {"parameters": p, "mean_ap": float(mean), "std_ap": float(std)}
-                for p, mean, std in zip(
-                    raw_grid["params"],
-                    raw_grid["mean_test_score"],
-                    raw_grid["std_test_score"],
-                    strict=True,
-                )
-            ],
+            "grid": grid_results(search),
             "threshold_development": operating_point(y_dev, dev_scores, cutoff),
         },
         "holdout": {
