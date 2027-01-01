@@ -2,10 +2,11 @@
 
 import json
 
+import joblib
 import pytest
 
 from approval_lab.data import FEATURES
-from approval_lab.train import save_report
+from approval_lab.train import save_artifact, save_report
 
 
 def test_split_sizes(experiment):
@@ -58,3 +59,10 @@ def test_save_report(tmp_path):
     target = tmp_path / "nested" / "reports"
     save_report({"seed": 1}, target)
     assert (target / "metrics.json").read_text() == '{\n  "seed": 1\n}\n'
+
+
+def test_save_artifact_leaves_no_temporary_files(tmp_path):
+    path = tmp_path / "out" / "model.joblib"
+    save_artifact({"version": 1}, path)
+    assert joblib.load(path) == {"version": 1}
+    assert list(path.parent.iterdir()) == [path]
