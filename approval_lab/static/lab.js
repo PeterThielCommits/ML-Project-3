@@ -97,7 +97,10 @@ form.addEventListener("submit", async event => {
     showResult();
     status.textContent = `Profile scored. Estimated historical approval: ${score.textContent}.`;
   } catch (error) {
-    if (profileRevision === submittedRevision) status.textContent = error.message;
+    if (profileRevision === submittedRevision) {
+      const offline = error.name === "TimeoutError" || error instanceof TypeError;
+      status.textContent = offline ? "The server did not respond. Try again." : error.message;
+    }
   } finally {
     run.disabled = false;
   }
