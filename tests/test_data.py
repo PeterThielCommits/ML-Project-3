@@ -3,8 +3,10 @@
 import pytest
 
 from approval_lab.data import (
+    CATEGORIES,
     DATA_PATH,
     FEATURES,
+    NUMERIC,
     OUTCOMES,
     load_data,
 )
@@ -37,3 +39,8 @@ def test_identical_copy_loads(tmp_path):
     copy.write_bytes(DATA_PATH.read_bytes())
     features, _ = load_data(copy)
     assert len(features) == 690
+
+
+def test_every_feature_is_numeric_or_categorical():
+    assert set(NUMERIC) | set(CATEGORIES) == set(FEATURES)
+    assert not set(NUMERIC) & set(CATEGORIES)
