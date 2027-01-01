@@ -77,6 +77,16 @@ uv run --locked ruff format --check .
 uv run --locked pytest
 ```
 
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `approval_lab/` | Data checks, model, training and the Flask simulator |
+| `data/` | Frozen UCI snapshot and its attribution |
+| `docs/` | Research protocol |
+| `reports/` | Published metrics, figure and findings |
+| `tests/` | Behaviour and reproducibility checks |
+
 ## Scope
 
 This is a research demo. The anonymized data hides variable definitions,
