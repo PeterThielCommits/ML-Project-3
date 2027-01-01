@@ -162,3 +162,12 @@ def test_unsupported_model_stops_startup(monkeypatch, tmp_path, bundle):
     monkeypatch.setenv("APPROVAL_MODEL", str(path))
     with pytest.raises(SystemExit, match="Unsupported model artifact"):
         create_app()
+
+
+def test_other_sklearn_version_stops_startup(experiment, monkeypatch, tmp_path):
+    path = tmp_path / "model.joblib"
+    stale = {**experiment, "report": {**experiment["report"], "scikit_learn": "0.0"}}
+    joblib.dump(stale, path)
+    monkeypatch.setenv("APPROVAL_MODEL", str(path))
+    with pytest.raises(SystemExit, match="another scikit-learn"):
+        create_app()
