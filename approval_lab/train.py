@@ -202,11 +202,11 @@ def save_artifact(bundle: dict, path: Path) -> None:
         pending.unlink(missing_ok=True)
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifact", type=Path, default=ARTIFACT, help="model output file")
     parser.add_argument("--reports", type=Path, default=REPORTS, help="report directory")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     bundle, labels, scores, sweep = fit()
     report = bundle["report"]
