@@ -19,3 +19,10 @@ def test_training_reproduces_committed_headline_metrics(experiment):
         published["holdout"]["tuned_logistic"]
     )
     assert actual["holdout"]["at_selected"] == published["holdout"]["at_selected"]
+
+
+def test_published_intervals_reproduce(experiment):
+    published = json.loads((ROOT / "reports" / "metrics.json").read_text())
+    actual = experiment["report"]["holdout"]["intervals_95"]
+    for key, value in published["holdout"]["intervals_95"].items():
+        assert actual[key] == pytest.approx(value)
