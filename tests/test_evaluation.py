@@ -82,3 +82,8 @@ def test_intervals_are_ordered():
         low, high = result[key]
         assert low <= high
     assert result["draws"] == 100
+
+
+def test_bootstrap_accepts_lists():
+    result = uncertainty(list(LABELS), list(SCORES), list(SCORES), seed=4, draws=20)
+    assert result["draws"] == 20
