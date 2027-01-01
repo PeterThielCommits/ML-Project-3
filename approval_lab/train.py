@@ -59,6 +59,7 @@ def stress_test(pipeline, features, labels, scores, cutoff) -> list[dict]:
 
 
 def fit() -> tuple[dict, np.ndarray, np.ndarray, list[dict]]:
+    """Run the protocol and return the model bundle plus holdout and sweep data."""
     x, y = load_data()
     x_dev, x_test, y_dev, y_test = train_test_split(
         x, y, test_size=0.25, stratify=y, random_state=SEED
