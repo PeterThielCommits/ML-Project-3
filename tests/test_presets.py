@@ -14,3 +14,7 @@ def test_preset_is_a_valid_record(name):
 @pytest.mark.parametrize("name", list(PRESETS))
 def test_preset_lists_every_field(name):
     assert tuple(PRESETS[name]) == FEATURES
+
+
+def test_missing_fields_preset_has_gaps():
+    assert None in PRESETS["Missing fields"].values()
