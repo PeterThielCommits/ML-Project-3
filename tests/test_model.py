@@ -1,7 +1,12 @@
 """Preprocessing, the grid and score explanations."""
 
+from math import exp
+
+import pytest
+
 from approval_lab.data import FEATURES, record_frame
 from approval_lab.model import GRID, explain, logistic_pipeline
+from approval_lab.presets import PRESETS
 
 
 def test_pipeline_is_unfitted():
@@ -19,3 +24,11 @@ def test_grid_compares_fourteen_candidates():
 def test_explanation_covers_every_feature(experiment):
     _, contributions = explain(experiment["model"], record_frame({"A2": 30}))
     assert set(contributions) == set(FEATURES)
+
+
+@pytest.mark.parametrize("name", list(PRESETS))
+def test_contributions_rebuild_probability(experiment, name):
+    frame = record_frame(PRESETS[name])
+    intercept, contributions = explain(experiment["model"], frame)
+    expected = 1 / (1 + exp(-(intercept + sum(contributions.values()))))
+    assert experiment["model"].predict_proba(frame)[0, 1] == pytest.approx(expected)
