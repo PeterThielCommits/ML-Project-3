@@ -121,3 +121,8 @@ def test_home_embeds_the_initial_score(client):
 def test_static_assets(client, name):
     with client.get(f"/static/{name}") as response:
         assert response.status_code == 200
+
+
+def test_evaluation_figure_is_served(client):
+    with client.get("/research/evaluation.png") as response:
+        assert response.mimetype == "image/png"
