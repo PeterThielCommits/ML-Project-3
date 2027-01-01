@@ -97,3 +97,8 @@ def test_non_numbers_are_rejected(value):
 def test_invalid_category_codes_are_rejected(value):
     with pytest.raises(ValueError, match="A1 requires a listed category code"):
         record_frame({"A1": value})
+
+
+def test_unknown_fields_are_listed_in_order():
+    with pytest.raises(ValueError, match="Unrecognized fields: A16, zz"):
+        record_frame({"zz": 1, "A16": 2})
