@@ -91,3 +91,9 @@ def test_unbounded_numbers_are_rejected(value):
 def test_non_numbers_are_rejected(value):
     with pytest.raises(ValueError, match="A3 requires"):
         record_frame({"A3": value})
+
+
+@pytest.mark.parametrize("value", ["A", " a", 1, True, ["a"]])
+def test_invalid_category_codes_are_rejected(value):
+    with pytest.raises(ValueError, match="A1 requires a listed category code"):
+        record_frame({"A1": value})
