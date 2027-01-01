@@ -58,6 +58,20 @@ def stress_test(pipeline, features, labels, scores, cutoff) -> list[dict]:
     return sorted(results, key=lambda result: result["ap_delta"])
 
 
+def data_summary(x, y, x_dev, x_test, y_test) -> dict:
+    """Describe the snapshot and its split."""
+    return {
+        "sha256": DATA_DIGEST,
+        "rows": len(x),
+        "positives": int(y.sum()),
+        "missing_rows": int(x.isna().any(axis=1).sum()),
+        "missing_by_field": {field: int(x[field].isna().sum()) for field in FEATURES},
+        "development_rows": len(x_dev),
+        "test_rows": len(x_test),
+        "test_positives": int(y_test.sum()),
+    }
+
+
 def fit() -> tuple[dict, np.ndarray, np.ndarray, list[dict]]:
     """Run the protocol and return the model bundle plus holdout and sweep data."""
     x, y = load_data()
@@ -79,16 +93,7 @@ def fit() -> tuple[dict, np.ndarray, np.ndarray, list[dict]]:
     prior_scores = prior.predict_proba(x_test)[:, 1]
     raw_grid = search.cv_results_
     report = {
-        "data": {
-            "sha256": DATA_DIGEST,
-            "rows": len(x),
-            "positives": int(y.sum()),
-            "missing_rows": int(x.isna().any(axis=1).sum()),
-            "missing_by_field": {field: int(x[field].isna().sum()) for field in FEATURES},
-            "development_rows": len(x_dev),
-            "test_rows": len(x_test),
-            "test_positives": int(y_test.sum()),
-        },
+        "data": data_summary(x, y, x_dev, x_test, y_test),
         "seed": SEED,
         "scikit_learn": sklearn.__version__,
         "selection": {
