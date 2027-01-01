@@ -45,6 +45,7 @@ def choose_cutoff(y, scores) -> tuple[float, list[dict]]:
 
 
 def ranking(y, scores) -> dict:
+    """Report ranking quality and probability error."""
     return {
         "average_precision": float(average_precision_score(y, scores)),
         "roc_auc": float(roc_auc_score(y, scores)),
