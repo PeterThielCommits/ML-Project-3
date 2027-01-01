@@ -26,3 +26,12 @@ def test_published_intervals_reproduce(experiment):
     actual = experiment["report"]["holdout"]["intervals_95"]
     for key, value in published["holdout"]["intervals_95"].items():
         assert actual[key] == pytest.approx(value)
+
+
+def test_published_stress_test_reproduces(experiment):
+    published = json.loads((ROOT / "reports" / "metrics.json").read_text())
+    rows = {row["field"]: row for row in experiment["report"]["holdout"]["masked_fields"]}
+    for expected in published["holdout"]["masked_fields"]:
+        actual = rows[expected["field"]]
+        assert actual["decision_changes"] == expected["decision_changes"]
+        assert actual["ap_delta"] == pytest.approx(expected["ap_delta"])
