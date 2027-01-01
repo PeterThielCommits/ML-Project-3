@@ -45,3 +45,9 @@ def test_policy_forbids_inline_script(client):
 
 def test_only_predictions_disable_caching(client):
     assert client.get("/").headers.get("Cache-Control") != "no-store"
+
+
+def test_oversized_request(client):
+    response = client.post("/api/predict", data="x" * 9000, content_type="application/json")
+    assert response.status_code == 413
+    assert "8 KiB" in response.json["error"]
