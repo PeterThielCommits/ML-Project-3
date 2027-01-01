@@ -114,15 +114,18 @@ def create_app() -> Flask:
 
     @app.get("/healthz")
     def health() -> Response:
+        """Report that the model is loaded."""
         return jsonify(status="ready")
 
     @app.get("/research/<any(metrics.json,evaluation.png):filename>")
     def research(filename: str) -> Response:
+        """Serve the two published report files."""
         directory = os.environ.get("APPROVAL_REPORTS", ROOT / "reports")
         return send_from_directory(directory, filename)
 
     @app.after_request
     def security_headers(response: Response) -> Response:
+        """Apply the shared headers and keep predictions uncached."""
         response.headers.update(SECURITY_HEADERS)
         if request.path == "/api/predict":
             response.headers["Cache-Control"] = "no-store"
