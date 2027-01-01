@@ -75,3 +75,9 @@ def test_other_wrong_methods_stay_html(client):
     response = client.post("/healthz")
     assert response.status_code == 405
     assert not response.is_json
+
+
+def test_contributions_are_ordered_by_magnitude(client):
+    parts = client.post("/api/predict", json=PRESETS["Profile A"]).json["contributions"]
+    sizes = [abs(part["log_odds"]) for part in parts]
+    assert sizes == sorted(sizes, reverse=True)
