@@ -7,7 +7,7 @@ import joblib
 import pytest
 
 from approval_lab.data import FEATURES
-from approval_lab.train import save_artifact, save_report
+from approval_lab.train import save_artifact, save_figure, save_report
 
 
 def test_split_sizes(experiment):
@@ -76,3 +76,10 @@ def test_failed_write_keeps_previous_artifact(tmp_path):
         save_artifact({"bad": lambda: None}, path)
     assert joblib.load(path) == {"version": 1}
     assert list(tmp_path.iterdir()) == [path]
+
+
+def test_save_figure_writes_png(fitted, tmp_path):
+    _, labels, scores, sweep = fitted
+    path = tmp_path / "evaluation.png"
+    save_figure(path, labels, scores, sweep, 0.65)
+    assert path.read_bytes().startswith(b"\x89PNG")
