@@ -51,3 +51,10 @@ def test_oversized_request(client):
     response = client.post("/api/predict", data="x" * 9000, content_type="application/json")
     assert response.status_code == 413
     assert "8 KiB" in response.json["error"]
+
+
+@pytest.mark.parametrize("body", ["{", "null", "3", '"text"', ""])
+def test_malformed_json(client, body):
+    response = client.post("/api/predict", data=body, content_type="application/json")
+    assert response.status_code == 400
+    assert "JSON object" in response.json["error"]
