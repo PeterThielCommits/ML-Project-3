@@ -115,3 +115,9 @@ def test_home_embeds_the_initial_score(client):
     raw = re.search(r"data-initial='([^']*)'", page).group(1)
     expected = client.post("/api/predict", json=PRESETS["Profile A"]).json
     assert json.loads(raw)["probability"] == pytest.approx(expected["probability"])
+
+
+@pytest.mark.parametrize("name", ["lab.css", "lab.js", "icon.png"])
+def test_static_assets(client, name):
+    with client.get(f"/static/{name}") as response:
+        assert response.status_code == 200
