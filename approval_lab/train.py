@@ -86,16 +86,20 @@ def grid_results(search: GridSearchCV) -> list[dict]:
     ]
 
 
+def development_scores(x_dev, y_dev) -> np.ndarray:
+    """Score each development row with a search that never saw it."""
+    outer = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED + 2)
+    scores = cross_val_predict(grid_search(), x_dev, y_dev, cv=outer, method="predict_proba")
+    return scores[:, 1]
+
+
 def fit() -> tuple[dict, np.ndarray, np.ndarray, list[dict]]:
     """Run the protocol and return the model bundle plus holdout and sweep data."""
     x, y = load_data()
     x_dev, x_test, y_dev, y_test = train_test_split(
         x, y, test_size=0.25, stratify=y, random_state=SEED
     )
-    outer = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED + 2)
-    dev_scores = cross_val_predict(grid_search(), x_dev, y_dev, cv=outer, method="predict_proba")[
-        :, 1
-    ]
+    dev_scores = development_scores(x_dev, y_dev)
     cutoff, sweep = choose_cutoff(y_dev, dev_scores)
 
     search = grid_search().fit(x_dev, y_dev)
