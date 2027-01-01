@@ -17,6 +17,16 @@ ARTIFACT = ROOT / "artifacts" / "model.joblib"
 MAX_BODY_BYTES = 8 * 1024
 
 
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self'; style-src 'self'; "
+        "base-uri 'none'; frame-ancestors 'self'; form-action 'self'"
+    ),
+}
+
+
 def load_bundle(path: Path) -> dict:
     """Read a locally trained model bundle and refuse unusable ones."""
     if not path.is_file():
@@ -96,12 +106,7 @@ def create_app() -> Flask:
 
     @app.after_request
     def security_headers(response):
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "no-referrer"
-        response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; script-src 'self'; style-src 'self'; "
-            "base-uri 'none'; frame-ancestors 'self'; form-action 'self'"
-        )
+        response.headers.update(SECURITY_HEADERS)
         if request.path == "/api/predict":
             response.headers["Cache-Control"] = "no-store"
         return response
