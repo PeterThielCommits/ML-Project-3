@@ -32,3 +32,8 @@ def test_precision_and_recall():
     point = operating_point(LABELS, SCORES, 0.4)
     assert point["precision"] == pytest.approx(2 / 3)
     assert point["recall"] == 1.0
+
+
+def test_no_approvals_gives_zero_precision():
+    point = operating_point(LABELS, SCORES, 1.0)
+    assert (point["precision"], point["recall"]) == (0.0, 0.0)
