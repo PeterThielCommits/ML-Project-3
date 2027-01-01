@@ -1,3 +1,4 @@
+const REQUEST_TIMEOUT_MS = 10_000;
 const workbench = document.querySelector("#workbench");
 const presets = JSON.parse(workbench.dataset.presets);
 const form = document.querySelector("#profile");
@@ -85,6 +86,7 @@ form.addEventListener("submit", async event => {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify(record),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     const payload = await response.json().catch(() => null);
     if (!response.ok || !payload) {
