@@ -1,5 +1,6 @@
 """Dataset loading and record validation."""
 
+import pandas as pd
 import pytest
 
 from approval_lab.data import (
@@ -50,3 +51,8 @@ def test_dataset_codes_are_listed():
     features, _ = load_data()
     for field, codes in CATEGORIES.items():
         assert set(features[field].dropna()) <= set(codes), field
+
+
+def test_numeric_columns_are_numbers():
+    features, _ = load_data()
+    assert all(pd.api.types.is_numeric_dtype(features[field]) for field in NUMERIC)
