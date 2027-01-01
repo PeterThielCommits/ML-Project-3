@@ -9,6 +9,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "data" / "crx.data"
 OUTCOMES = {"+": 1, "-": 0}
+NUMERIC_LIMIT = 1e9
 DATA_DIGEST = "fff49bc186cbddb3ace7371d40d9fbbb3af4f126019c13ff3f562249b1454f4d"
 
 FEATURES = tuple(f"A{i}" for i in range(1, 16))
@@ -52,7 +53,7 @@ def record_frame(record: dict) -> pd.DataFrame:
             if (
                 isinstance(value, bool)
                 or not isinstance(value, (int, float))
-                or not -1e9 <= value <= 1e9
+                or not -NUMERIC_LIMIT <= value <= NUMERIC_LIMIT
             ):
                 raise ValueError(f"{field} requires a finite number between −1e9 and 1e9.")
             row[field] = float(value)
