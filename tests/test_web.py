@@ -35,3 +35,9 @@ def test_security_headers_on_every_response(client, path):
     headers = client.get(path).headers
     for name, value in SECURITY_HEADERS.items():
         assert headers[name] == value
+
+
+def test_policy_forbids_inline_script(client):
+    policy = client.get("/").headers["Content-Security-Policy"]
+    assert "unsafe-inline" not in policy
+    assert "script-src 'self'" in policy
