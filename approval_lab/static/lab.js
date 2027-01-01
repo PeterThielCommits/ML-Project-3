@@ -86,8 +86,10 @@ form.addEventListener("submit", async event => {
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify(record),
     });
-    const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || "The model could not score this profile.");
+    const payload = await response.json().catch(() => null);
+    if (!response.ok || !payload) {
+      throw new Error(payload?.error || "The model could not score this profile.");
+    }
     if (profileRevision !== submittedRevision) return;
     result = payload;
     showResult();
