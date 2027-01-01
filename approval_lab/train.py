@@ -30,13 +30,17 @@ ARTIFACT = ROOT / "artifacts" / "model.joblib"
 REPORTS = ROOT / "reports"
 
 
+FOLDS = 5
+TEST_SHARE = 0.25
+
+
 def grid_search() -> GridSearchCV:
     """Build the inner search scored by average precision."""
     return GridSearchCV(
         logistic_pipeline(),
         GRID,
         scoring="average_precision",
-        cv=StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED + 1),
+        cv=StratifiedKFold(n_splits=FOLDS, shuffle=True, random_state=SEED + 1),
         error_score="raise",
     )
 
@@ -88,7 +92,7 @@ def grid_results(search: GridSearchCV) -> list[dict]:
 
 def development_scores(x_dev, y_dev) -> np.ndarray:
     """Score each development row with a search that never saw it."""
-    outer = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED + 2)
+    outer = StratifiedKFold(n_splits=FOLDS, shuffle=True, random_state=SEED + 2)
     scores = cross_val_predict(grid_search(), x_dev, y_dev, cv=outer, method="predict_proba")
     return scores[:, 1]
 
