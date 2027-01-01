@@ -1,0 +1,29 @@
+"""The simulator's pages, API and startup checks."""
+
+from math import exp
+
+import pytest
+
+from approval_lab.data import FEATURES
+from approval_lab.presets import PRESETS
+
+
+def test_serving_and_explanations_reconstruct_probability(client):
+    assert client.get("/").status_code == 200
+    assert client.get("/healthz").json == {"status": "ready"}
+    assert client.get("/research/metrics.json").status_code == 200
+    response = client.post("/api/predict", json=PRESETS["Missing fields"])
+    assert response.status_code == 200
+    payload = response.json
+    assert response.headers["Cache-Control"] == "no-store"
+    assert payload["missing"] == ["A2", "A6", "A14"]
+    assert {part["field"] for part in payload["contributions"]} == set(FEATURES)
+    log_odds = payload["intercept"] + sum(part["log_odds"] for part in payload["contributions"])
+    assert payload["probability"] == pytest.approx(1 / (1 + exp(-log_odds)))
+
+
+@pytest.mark.parametrize("record", [{}, {"A2": True}, {"A1": "new"}, {"A16": "+"}, ["A1"]])
+def test_invalid_prediction_inputs_return_json(client, record):
+    response = client.post("/api/predict", json=record)
+    assert response.status_code == 400
+    assert response.json["error"]
