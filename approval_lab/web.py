@@ -98,12 +98,14 @@ def create_app() -> Flask:
 
     @app.errorhandler(413)
     def too_large(_error: HTTPException) -> tuple[Response, int]:
+        """Report the request size limit as JSON."""
         return jsonify(error="Request exceeds the 8 KiB limit."), 413
 
     @app.errorhandler(405)
     def wrong_method(
         error: MethodNotAllowed,
     ) -> MethodNotAllowed | tuple[Response, int]:
+        """Explain the allowed method for the prediction API."""
         if request.path != "/api/predict":
             return error
         response = jsonify(error="Use POST to score a profile.")
