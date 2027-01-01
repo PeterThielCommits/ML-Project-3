@@ -27,12 +27,12 @@ CATEGORIES = {
 }
 
 
-def load_data() -> tuple[pd.DataFrame, pd.Series]:
+def load_data(path: Path = DATA_PATH) -> tuple[pd.DataFrame, pd.Series]:
     """Return the verified feature table and binary approval labels."""
-    if sha256(DATA_PATH.read_bytes()).hexdigest() != DATA_DIGEST:
+    if sha256(path.read_bytes()).hexdigest() != DATA_DIGEST:
         raise ValueError("Credit Approval snapshot differs from the recorded UCI file.")
 
-    table = pd.read_csv(DATA_PATH, header=None, names=[*FEATURES, "outcome"], na_values="?")
+    table = pd.read_csv(path, header=None, names=[*FEATURES, "outcome"], na_values="?")
     labels = table.pop("outcome").map(OUTCOMES).astype(int)
     if table.duplicated().any():
         raise ValueError("Duplicate feature rows would violate the split protocol.")
