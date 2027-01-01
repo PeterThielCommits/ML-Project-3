@@ -49,6 +49,12 @@ def _numeric_value(field: str, value: object) -> float:
     return float(value)
 
 
+def _category_value(field: str, value: object) -> str:
+    if not isinstance(value, str) or value not in CATEGORIES[field]:
+        raise ValueError(f"{field} requires a listed category code.")
+    return value
+
+
 def record_frame(record: dict) -> pd.DataFrame:
     """Validate one submitted record and shape it like the training table."""
     extras = set(record) - set(FEATURES)
@@ -61,10 +67,8 @@ def record_frame(record: dict) -> pd.DataFrame:
             row[field] = np.nan
         elif field in NUMERIC:
             row[field] = _numeric_value(field, value)
-        elif not isinstance(value, str) or value not in CATEGORIES[field]:
-            raise ValueError(f"{field} requires a listed category code.")
         else:
-            row[field] = value
+            row[field] = _category_value(field, value)
 
     if all(pd.isna(value) for value in row.values()):
         raise ValueError("Enter at least one field to score a record.")
