@@ -31,6 +31,7 @@ REPORTS = ROOT / "reports"
 
 
 def grid_search() -> GridSearchCV:
+    """Build the inner search scored by average precision."""
     return GridSearchCV(
         logistic_pipeline(),
         GRID,
