@@ -79,3 +79,9 @@ def test_integer_input_becomes_float():
 @pytest.mark.parametrize("value", [-NUMERIC_LIMIT, 0, NUMERIC_LIMIT])
 def test_numeric_limits_are_inclusive(value):
     assert record_frame({"A2": value}).at[0, "A2"] == value
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf"), 2e9, 10**400])
+def test_unbounded_numbers_are_rejected(value):
+    with pytest.raises(ValueError, match="A2 requires a finite number"):
+        record_frame({"A2": value})
