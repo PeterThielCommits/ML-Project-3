@@ -1,5 +1,7 @@
 # Credit Approval Lab
 
+[![Verify](https://github.com/PeterThielCommits/ML-Project-3/actions/workflows/verify.yml/badge.svg)](https://github.com/PeterThielCommits/ML-Project-3/actions/workflows/verify.yml)
+
 A reproducible study of historical credit card approvals using regularized logistic
 regression, with a browser simulator for fictional profiles. The study uses the
 [UCI Credit Approval dataset](https://doi.org/10.24432/C5FS30) and builds on the
