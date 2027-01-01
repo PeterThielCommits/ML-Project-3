@@ -88,3 +88,8 @@ def test_outcome_follows_cutoff(client, name):
     payload = client.post("/api/predict", json=PRESETS[name]).json
     approved = payload["probability"] >= payload["cutoff"]
     assert payload["outcome"] == ("approval" if approved else "rejection")
+
+
+def test_single_field_is_enough(client):
+    payload = client.post("/api/predict", json={"A9": "t"}).json
+    assert len(payload["missing"]) == len(FEATURES) - 1
