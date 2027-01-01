@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 import joblib
+import sklearn
 from flask import Flask, jsonify, render_template, request, send_from_directory
 
 from .data import CATEGORIES, FEATURES, NUMERIC, ROOT, record_frame
@@ -23,6 +24,8 @@ def load_bundle(path: Path) -> dict:
         raise SystemExit(f"Cannot read the model artifact. Retrain it. ({exc})") from exc
     if not isinstance(bundle, dict) or bundle.get("version") != ARTIFACT_VERSION:
         raise SystemExit("Unsupported model artifact. Retrain with the current code.")
+    if bundle["report"]["scikit_learn"] != sklearn.__version__:
+        raise SystemExit("The artifact was trained with another scikit-learn. Retrain it.")
     return bundle
 
 
