@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from approval_lab.evaluation import choose_cutoff, error_cost, operating_point, ranking
+from approval_lab.evaluation import choose_cutoff, error_cost, operating_point, ranking, uncertainty
 
 
 def test_threshold_cost_and_tie_breaking():
@@ -64,3 +64,8 @@ def test_chosen_cutoff_is_cheapest():
 def test_perfect_ranking():
     result = ranking(LABELS, LABELS.astype(float))
     assert result == {"average_precision": 1.0, "roc_auc": 1.0, "brier": 0.0}
+
+
+def test_bootstrap_is_reproducible():
+    first = uncertainty(LABELS, SCORES, SCORES, seed=1, draws=50)
+    assert first == uncertainty(LABELS, SCORES, SCORES, seed=1, draws=50)
