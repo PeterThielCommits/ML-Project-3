@@ -158,15 +158,19 @@ def plot_roc(axis, y, scores, color: str) -> None:
     axis.set(xlabel="False positive rate", ylabel="True positive rate", title="Holdout ROC")
 
 
+def plot_cost(axis, sweep: list[dict], cutoff: float, color: str) -> None:
+    axis.plot([p["cutoff"] for p in sweep], [p["cost"] for p in sweep], color=color)
+    axis.axvline(cutoff, color="#a53c22", linestyle=":", label=f"Selected {cutoff:.2f}")
+    axis.set(xlabel="Cutoff", ylabel="Error cost (2 FP + FN)", title="Development cutoff sweep")
+    axis.legend(frameon=False, fontsize=8)
+
+
 def save_figure(path: Path, y, scores, sweep, cutoff: float) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.5), layout="constrained")
     color = "#304ab4"
     plot_precision_recall(axes[0], y, scores, color)
     plot_roc(axes[1], y, scores, color)
-    axes[2].plot([p["cutoff"] for p in sweep], [p["cost"] for p in sweep], color=color)
-    axes[2].axvline(cutoff, color="#a53c22", linestyle=":", label=f"Selected {cutoff:.2f}")
-    axes[2].set(xlabel="Cutoff", ylabel="Error cost (2 FP + FN)", title="Development cutoff sweep")
-    axes[2].legend(frameon=False, fontsize=8)
+    plot_cost(axes[2], sweep, cutoff, color)
     for axis in axes:
         axis.spines[["top", "right"]].set_visible(False)
         axis.grid(axis="y", alpha=0.18)
