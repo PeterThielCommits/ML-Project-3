@@ -102,3 +102,8 @@ def test_invalid_category_codes_are_rejected(value):
 def test_unknown_fields_are_listed_in_order():
     with pytest.raises(ValueError, match="Unrecognized fields: A16, zz"):
         record_frame({"zz": 1, "A16": 2})
+
+
+def test_all_null_record_is_rejected():
+    with pytest.raises(ValueError, match="at least one field"):
+        record_frame(dict.fromkeys(FEATURES))
