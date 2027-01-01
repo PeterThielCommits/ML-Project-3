@@ -56,7 +56,11 @@ def ranking(y, scores) -> dict:
     }
 
 
-def uncertainty(y, scores, baseline, seed: int, draws: int = 2000) -> dict:
+BOOTSTRAP_DRAWS = 2000
+INTERVAL = (0.025, 0.975)
+
+
+def uncertainty(y, scores, baseline, seed: int, draws: int = BOOTSTRAP_DRAWS) -> dict:
     """Pair bootstrap resamples by test row and hold the class counts fixed."""
     y = np.asarray(y)
     rng = np.random.default_rng(seed)
@@ -70,7 +74,7 @@ def uncertainty(y, scores, baseline, seed: int, draws: int = 2000) -> dict:
         delta = ap - average_precision_score(target, baseline[indices])
         samples.append((ap, auc, delta))
 
-    bounds = np.quantile(samples, [0.025, 0.975], axis=0).T
+    bounds = np.quantile(samples, INTERVAL, axis=0).T
     return {
         "draws": draws,
         "average_precision": bounds[0].tolist(),
