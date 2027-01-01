@@ -1,5 +1,7 @@
 """The simulator's pages, API and startup checks."""
 
+import json
+import re
 from math import exp
 
 import pytest
@@ -106,3 +108,10 @@ def test_home_labels_every_field(client):
     for field in FEATURES:
         assert f'for="{field}"' in page
         assert f'id="{field}"' in page
+
+
+def test_home_embeds_the_initial_score(client):
+    page = client.get("/").get_data(as_text=True)
+    raw = re.search(r"data-initial='([^']*)'", page).group(1)
+    expected = client.post("/api/predict", json=PRESETS["Profile A"]).json
+    assert json.loads(raw)["probability"] == pytest.approx(expected["probability"])
