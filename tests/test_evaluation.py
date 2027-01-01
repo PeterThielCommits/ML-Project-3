@@ -53,3 +53,9 @@ def test_sweep_covers_zero_to_one():
     cutoffs = [point["cutoff"] for point in sweep]
     assert (len(cutoffs), cutoffs[0], cutoffs[-1]) == (101, 0.0, 1.0)
     assert cutoffs == sorted(cutoffs)
+
+
+def test_chosen_cutoff_is_cheapest():
+    cutoff, sweep = choose_cutoff(LABELS, SCORES)
+    chosen = next(point for point in sweep if point["cutoff"] == cutoff)
+    assert chosen["cost"] == min(point["cost"] for point in sweep)
